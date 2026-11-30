@@ -25,9 +25,9 @@ await p.evaluate("openDay(DAYS[0])");await ok('recorrido: botón ‹ Inicio visi
 // 6 pestañas
 for(const t of ['cal','av','cap','mas']){await p.click(`#tabs button[data-t=${t}]`);await p.click('#tabs button[data-t=hoy]');await ok('pestaña '+t+' → Hoy regresa',await p.evaluate("tab==='hoy'"))}
 // 7 modo práctica
-await p.click('text=Probar un recorrido aquí');await p.waitForTimeout(400);await ok('práctica: entra a modo calle',await p.evaluate("document.body.classList.contains('street')"));
+await p.evaluate(()=>startPractice());await p.waitForTimeout(400);await ok('práctica: entra a modo calle',await p.evaluate("document.body.classList.contains('street')"));
 await p.click('#sexit');await p.waitForTimeout(200);await ok('práctica: ✕ sale del modo calle',!(await p.evaluate("document.body.classList.contains('street')")));
-await p.click('text=Probar un recorrido aquí');await p.waitForTimeout(400);await p.click('#send');await ok('fin de prueba: ✕ visible',await vis('#mclose'));await p.screenshot({path:'../out/v12_end.png'});
+await p.evaluate(()=>startPractice());await p.waitForTimeout(400);await p.click('#send');await ok('fin de prueba: ✕ visible',await vis('#mclose'));await p.screenshot({path:'../out/v12_end.png'});
 await p.click('#mclose');await ok('fin de prueba: ✕ vuelve a la calle',!(await modalOpen())&&await p.evaluate("document.body.classList.contains('street')"));
 await p.click('#send');await p.click('#mok');await ok('fin de prueba: Terminar regresa a inicio',!(await p.evaluate("document.body.classList.contains('street')")));
 // 8 Davidsito

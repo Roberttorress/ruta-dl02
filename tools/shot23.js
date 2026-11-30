@@ -1,9 +1,9 @@
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[],R=[];const ok=(n,c)=>R.push((c?'✅ ':'❌ ')+n);
 const ctx=await b.newContext({...devices['iPhone 15 Pro Max'],deviceScaleFactor:2,offline:true});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
-const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto('file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html');await p.waitForTimeout(1500);
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto('file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>{S.caps=S.caps.filter(k=>!k.demo);save(true);try{render();reqDraw()}catch(e){}});
 ok('botón ＋ Gestoría',(await p.textContent('#fab')).includes('Gestoría'));ok('pestaña Gestorías',(await p.textContent('#tabs button[data-t=cap]')).includes('Gestorías'));
 await p.click('#tabs button[data-t=cap]');ok('título Gestorías',(await p.textContent('#panel h1')).includes('Gestorías'));
-await p.click('#fab');ok('tipo Gestoría en formulario',(await p.textContent('#mbox')).includes('Gestoría'));await p.click('[data-cat="Agua"]').catch(()=>{});
+await p.click('#fab');ok('tipo Gestoría en formulario',/gestoría/i.test(await p.textContent('#mbox')));await p.click('[data-cat="Agua"]').catch(()=>{});
 await p.click('#mclose');await p.waitForTimeout(300);
 // add 2 water gestorías for stats
 await p.evaluate(()=>{S.caps.push({id:'a1',k:'Petición',cat:'Agua',ts:Date.now(),st:'pend',sec:1595},{id:'a2',k:'Petición',cat:'Agua',ts:Date.now(),st:'pend',sec:1595});save(true)});

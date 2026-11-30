@@ -17,7 +17,7 @@ ok('341→340 casillas desde INE',await p.evaluate(()=>CASL.length===340));
 // Día D list
 await p.click('#tabs button[data-t=dd]');await p.click('[data-ddv=cas]');await p.waitForTimeout(300);await sh('ddcas');
 // Davidsito toggle
-await p.click('#tabs button[data-t=mas]');await p.waitForTimeout(300);await sh('mas');await p.uncheck('#pnodv');ok('ocultar Davidsito',await p.evaluate(()=>getComputedStyle(document.getElementById('dvbot')).display==='none'));await p.check('#pnodv');
+await p.click('#tabs button[data-t=mas]');await p.waitForTimeout(300);await sh('mas');await p.evaluate(()=>document.querySelectorAll('details.mgroup').forEach(d=>d.open=true));await p.uncheck('#pnodv');ok('ocultar Davidsito',await p.evaluate(()=>getComputedStyle(document.getElementById('dvbot')).display==='none'));await p.check('#pnodv');
 await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.waitForTimeout(300);await sh('bot');await p.click('#mclose');await ctx.close();
 // maestra
 ctx=await b.newContext({...devices['iPad Pro 11 landscape'],deviceScaleFactor:1,offline:true});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL+'?maestra');await p.waitForTimeout(600);

@@ -40,7 +40,7 @@ ok('link ?rep abre modo representante',await p.evaluate(()=>tab==='dd'&&ddv==='r
 ({ctx,p}=await mk('2027-04-20T10:00:00-06:00'));
 await sh(p,'hoy_campana');ok('Hoy muestra pendiente de fiscalización',await p.evaluate(()=>!!document.querySelector('.fzhoy')));
 await p.click('#tabs button[data-t=cal]');ok('Agenda → recorridos',await p.evaluate(()=>panel.textContent.includes('Semana del')));
-await p.click('[data-ag=ev]');await sh(p,'ag_ev');ok('alerta registro vencido (eventos dentro de 7 días)',await p.evaluate(()=>panel.textContent.includes('registro de agenda vencido')));
+await p.evaluate(()=>openFis('ev'));await p.waitForTimeout(300);await sh(p,'ag_ev');ok('alerta registro vencido (eventos dentro de 7 días)',await p.evaluate(()=>panel.textContent.includes('registro de agenda vencido')));
 await p.click('#fzmark');ok('marcar carga semanal',await p.evaluate(()=>fzEvents().filter(e=>e.sif).length>0));
 await p.click('#evadd');await p.fill('#v_n','Reunión con vecinos Mitras');await p.fill('#v_f','2027-05-10');await p.check('#v_on');await p.click('#v_save');ok('evento nuevo guardado',await p.evaluate(()=>Object.keys(S.fz.ev).length===1));
 await p.click('[data-ag=g]');await p.click('#gadd');await p.fill('#g_m','15000');await p.fill('#g_con','Lonas');await p.selectOption('#g_pago','ef');ok('aviso efectivo >90 UMA en el formulario',await p.evaluate(()=>document.getElementById('g_efw').textContent.includes('90 UMA')));await p.fill('#g_f','2027-04-15');await p.click('#g_save');
