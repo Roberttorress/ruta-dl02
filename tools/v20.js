@@ -26,9 +26,9 @@ function lyData(){const k=LY();if(lyCache&&lyCache.k===k)return lyCache;const m=
  return lyCache={k,m,cnt}}
 const _secFill0=secFill;secFill=x=>{if(LY()==='res')return _secFill0(x);const d=lyData().m[x.s];return d?[d[0],d[1]*(dark()?1.12:1)]:['#b9bec7',.14]};
 const lySub=x=>{const d=lyData().m[x.s];return d?d[2]:null};lyGray=()=>LY()==='res';
-let lyT=0;function lyLegend(){const el=$('lyleg');if(!el)return;const k=LY(),c=k==='res'?null:lyData().cnt,chip=(col,t)=>'<span><i style="background:'+col+'"></i>'+t+'</span>';let h='';
+let lyT=0;function lyLegend(){const el=$('lylg');if(!el)return;const xb=$('lyx');if(xb)xb.hidden=!(cur&&!cur.test)||street.on;const k=LY(),c=k==='res'?null:lyData().cnt,chip=(col,t)=>'<span><i style="background:'+col+'"></i>'+t+'</span>';let h='';
  if(cur&&!cur.test){const o=dd(cur),done=o.prog?cur.cum[Math.min(o.prog,cur.cum.length-1)]:0,km=v=>(v/1000).toFixed(1)+' km';
-  h='<b>'+svgIc('route')+' Recorrido</b>'+chip('#1a9d2b','Inicio')+chip('#111','Fin')+'<span>'+km(cur.len)+(o.done?' · hecho':done>0?' · faltan '+km(Math.max(0,cur.len-done)):'')+'</span>'}
+  h='<b>'+svgIc('route')+' '+fdate(cur.fecha,{day:'numeric',month:'short'})+' · '+String(cur.turno).toLowerCase()+'</b><span>'+km(cur.len)+(o.done?' · hecho':done>0?' · faltan '+km(Math.max(0,cur.len-done)):'')+'</span>'}
  else if(k==='res'){const n={};SECS.forEach(x=>n[x.cat]=(n[x.cat]||0)+1);h='<b>'+svgIc('layers')+' Ganó en 2024</b>'+Object.keys(CAT).filter(q=>n[q]).sort((a,b)=>n[b]-n[a]).map(q=>chip(CAT[q].c,q+' '+n[q])).join('')}
  else if(k==='av')h='<b>'+svgIc('layers')+' Avance</b>'+chip('#1a9d2b','Recorridas '+(c.hecha||0))+chip('#f29900','En proceso '+(c.parc||0))+chip('#d93025','Atrasadas '+(c.atras||0))+chip('#8a94a6','Pendientes '+(c.pend||0));
  else if(k==='pri')h='<b>'+svgIc('layers')+' Votos por sumar</b><span>menos</span><span class="lygr">'+PRI_C.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>más</span>';
@@ -44,7 +44,7 @@ function lyMenu(){const k=LY();$('mbox').innerHTML='<h2 style="margin:0 46px 2px
  $('mbox').querySelectorAll('.lyopt').forEach(b=>b.onclick=()=>{S.prefs.layer=b.dataset.ly;save();lyApply();closeModal()});
  $('ly_g').onchange=e=>{S.prefs.gOff=!e.target.checked;save();reqDraw()};$('ly_c').onchange=e=>{S.prefs.casL=e.target.checked;save();reqDraw()};$('ly_x').onclick=closeModal}
 (function(){const gp=$('gps'),mw=$('mapwrap');if(!gp||!mw)return;const b=document.createElement('button');b.id='lybtn';b.setAttribute('aria-label','Capas del mapa');b.innerHTML=svgIc('layers');b.onclick=lyMenu;gp.insertBefore(b,gp.firstChild);
- const l=document.createElement('button');l.id='lyleg';l.setAttribute('aria-label','Simbología: toca para cambiar de capa');l.onclick=lyMenu;mw.appendChild(l)})();
+ const w=document.createElement('div');w.id='lyleg';w.innerHTML='<button id="lylg" aria-label="Simbología: toca para cambiar de capa"></button><button id="lyx" hidden>'+svgIc('x')+' Quitar recorrido</button>';mw.appendChild(w);$('lylg').onclick=lyMenu;$('lyx').onclick=()=>dayBack()})();
 const _save20=save;save=function(){const r=_save20.apply(this,arguments);lyCache=null;clearTimeout(lyT);lyT=setTimeout(()=>{lyLegend();if(LY()!=='res')reqDraw()},60);return r};
 const _render20=render;render=function(){_render20();lyLegend()};
 /* ---------- ficha de sección compacta ---------- */
@@ -55,7 +55,7 @@ showPop=function(x){const p=$('pop');if(!x){p.style.display='none';return}const 
  if(can('gestorias_ver')){const n=S.caps.filter(c=>gOpen3(c)&&c.sec===x.s).length;if(n)L.push([svgIc('msg'),n+' gestoría'+(n>1?'s':'')+' abierta'+(n>1?'s':'')])}
  if(can('estructura')){const o=S.org.p['s'+x.s];L.push([svgIc('user'),o&&o.n?'Seccional: '+esc(o.n):'<span style="color:#d93025">Sin seccional</span>'])}
  if(st.fav)L.push([svgIc('checkc'),st.fav+' a favor identificados'+(st.pets?' · '+st.pets+' gestorías en total':'')]);
- p.innerHTML='<div class="pph"><div><b>Sección '+pad(x.s)+'</b><span>'+esc((x.col||'').split(',')[0].trim())+'</span></div><button class="x" aria-label="Cerrar" onclick="$(\'pop\').style.display=\'none\'">✕</button></div>'+
+ p.innerHTML='<div class="pph"><div><b>Sección '+pad(x.s)+'</b><span>'+esc((x.col||'').split(',')[0].trim())+'</span></div><button class="x" aria-label="Cerrar" onclick="$(\'pop\').style.display=\'none\';sel=null;reqDraw()">✕</button></div>'+
   '<div class="ppw"><span class="sem" style="background:'+CAT[x.cat].c+'"></span><b>'+CAT[x.cat].n+'</b> por '+fmt(x.mgv)+' sobre '+CAT[x.w2].s+'</div>'+
   '<div class="ppk"><div><b>'+fmt(x.meta)+'</b><span>meta 2027</span></div><div><b>+'+fmt(x.delta)+'</b><span>por sumar</span></div><div><b>'+fmt(x.ln)+'</b><span>electores</span></div></div>'+
   (L.length?'<div class="ppl">'+L.map(l=>'<div>'+l[0]+'<span>'+l[1]+'</span></div>').join('')+'</div>':'')+
@@ -95,11 +95,24 @@ let clHits=[];const _dc20=drawCallouts;drawCallouts=function(){clHits=[];if(wind
   ctx.beginPath();ctx.arc(x,y,r+5,0,7);ctx.fillStyle=c+'38';ctx.fill();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.shadowColor='#0005';ctx.shadowBlur=5;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
   ctx.fillStyle='#fff';ctx.font='700 '+(v>99?11:13)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(v,x,y+.5);ctx.textBaseline='alphabetic';clHits.push([x,y,r+7,g.L])})};
 const _gTap20=gTap;gTap=function(x,y){const h=clHits.find(a=>Math.hypot(a[0]-x,a[1]-y)<a[2]);if(!h)return _gTap20(x,y);setFollow(false);fitBounds(h[3].map(k=>[k.lon,k.lat]),.5);if(view.z>16)view.z=16;if(view.z<13.6)view.z=13.6;_auto=null;reqDraw();return true};
+/* ---------- salir de un recorrido: volver a donde estabas o quitarlo del mapa ---------- */
+let dayFrom=null;
+const _openDay20=openDay;openDay=function(d){if(!cur)dayFrom={tab,sel,pop:!!sel&&$('pop').style.display==='block',v:{lon:view.lon,lat:view.lat,z:view.z}};_openDay20(d)};
+function dayBack(){const f=dayFrom;dayFrom=null;if(street.on)return;if(tab!=='hoy'){cur=null;hl=null;render();reqDraw();return}
+ cur=null;hl=null;setFollow(false);
+ if(f&&f.pop&&f.sel){sel=f.sel;Object.assign(view,f.v);_auto=null;render();showPop(sel);reqDraw();return}
+ if(f&&f.tab&&f.tab!=='hoy'){sel=null;$('pop').style.display='none';tab=f.tab;Object.assign(view,f.v);_auto=null;render();reqDraw();return}
+ goHome()}
+const _goHome20=goHome;goHome=function(){dayFrom=null;_goHome20()};
+const _rHoy20=rHoy;rHoy=function(){_rHoy20();const b=panel.querySelector('#bk');if(!b||!cur)return;const f=dayFrom,lab=f&&f.pop&&f.sel?'Volver a la sección '+pad(f.sel.s):f&&f.tab==='cal'?'Volver a la agenda':f&&f.tab==='av'?'Volver a Avance':f&&f.tab==='cap'?'Volver a Gestorías':f&&f.tab==='dd'?'Volver a Día D':f&&f.tab==='mas'?'Volver a Más':'Volver al inicio';
+ b.className='btn sec sm bk2';b.innerHTML=svgIc('chev','flip')+' '+lab;b.onclick=dayBack};
 /* ---------- estilo ---------- */
 document.head.insertAdjacentHTML('beforeend','<style>'+
+'.bk2{margin:0 0 8px;padding-left:9px}'+
 '#casbtn,#gbtn{display:none!important}@media (pointer:coarse){#zi,#zo{display:none!important}}body:not(.maestra) #leg{display:none!important}'+
 '#lybtn .ic{width:22px;height:22px;margin:0}#lybtn{position:relative}#gps #lybtn.on{background:var(--bgrad);color:#fff}'+
-'#lyleg{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 64px);max-width:calc(100% - 20px);z-index:4;display:flex;align-items:center;gap:9px;border:0;margin:0;font:inherit;font-size:12px;line-height:1;color:var(--fg);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:7px 12px;box-shadow:0 2px 10px #0000001f;overflow-x:auto;white-space:nowrap;scrollbar-width:none;cursor:pointer;text-align:left}#lyleg::-webkit-scrollbar{display:none}#lyleg:empty{display:none}'+
+'#lyleg{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 64px);max-width:calc(100% - 20px);z-index:4;display:flex;align-items:center;gap:6px}'+
+'#lylg,#lyx{display:flex;align-items:center;gap:9px;border:0;margin:0;font:inherit;font-size:12px;line-height:1;color:var(--fg);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:7px 12px;box-shadow:0 2px 10px #0000001f;white-space:nowrap;cursor:pointer;text-align:left}#lylg{min-width:0;overflow-x:auto;scrollbar-width:none}#lylg::-webkit-scrollbar{display:none}#lylg:empty{display:none}#lyx{flex:none;gap:4px;font-weight:700;color:#fff;background:#d93025;padding:8px 12px;box-shadow:0 2px 10px #d9302559}#lyx .ic{width:13px;height:13px;margin:0}#lyx[hidden]{display:none}'+
 '#lyleg b{display:inline-flex;align-items:center;gap:5px;font-weight:700}#lyleg b .ic{width:14px;height:14px;margin:0;color:var(--acc)}#lyleg span{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-weight:600}#lyleg span>i{width:9px;height:9px;border-radius:5px;display:inline-block}#lyleg .lygr{gap:0}#lyleg .lygr i{width:14px;height:8px;border-radius:0}#lyleg .lygr i:first-child{border-radius:4px 0 0 4px}#lyleg .lygr i:last-child{border-radius:0 4px 4px 0}'+
 'body.popopen #lyleg,body.street #lyleg,body.maestra #lyleg,body.sheetmax #lyleg{display:none}'+
 '.lyopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin:7px 0;cursor:pointer;transition:transform .12s,border-color .15s}.lyopt:active{transform:scale(.985)}.lyopt>i{width:44px;height:44px;border-radius:13px;flex:none;box-shadow:inset 0 0 0 1px #0000001a}.lyopt>span{flex:1;min-width:0;display:flex;flex-direction:column}.lyopt b{font-size:16px}.lyopt em{font-style:normal;font-size:13px;color:var(--mut)}.lyopt>.ic{width:22px;height:22px;margin:0;color:var(--acc);opacity:0}.lyopt.on{border-color:var(--acc);background:var(--accbg)}.lyopt.on>.ic{opacity:1}'+
