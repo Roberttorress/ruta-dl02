@@ -32,7 +32,7 @@ await p.click('#mclose');await ok('fin de prueba: ✕ vuelve a la calle',!(await
 await p.click('#send');await p.click('#mok');await ok('fin de prueba: Terminar regresa a inicio',!(await p.evaluate("document.body.classList.contains('street')")));
 // 8 Davidsito
 await p.evaluate(()=>showPop(null));await p.click('#dvbot');await ok('Davidsito: ✕ visible',await vis('#mclose'));await p.click('#mclose');await ok('Davidsito: ✕ cierra',!(await modalOpen()));
-await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.click('.ozona[data-z="0"]');await p.click('.osec >> nth=0');await p.click('#oback');await ok('Davidsito: sección ‹ vuelve a zona',await p.evaluate("ov.v==='zona'"));
+await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.click('.dvgrid [data-v=est]');await p.click('.ozona[data-z="0"]');await p.click('.osec >> nth=0');await p.click('#oback');await ok('Davidsito: sección ‹ vuelve a zona',await p.evaluate("ov.v==='zona'"));
 await p.click('#oback');await ok('Davidsito: zona ‹ vuelve a estructura',await p.evaluate("ov.v==='est'"));
 await p.click('.oslot[data-k=a_com]');await p.click('#oback');await ok('Davidsito: puesto ‹ vuelve',await p.evaluate("ov.v==='est'"));
 await p.click('.chips button[data-v=bus]');await p.fill('#oq','1504');await p.click('#oqr .osec');await p.click('#oback');await ok('Davidsito: búsqueda ‹ vuelve a búsqueda',await p.evaluate("ov.v==='bus'"));
@@ -40,6 +40,6 @@ await p.click('.chips button[data-v=metas]');await p.click('.osec >> nth=0');awa
 await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.mouse.click(200,5);await ok('Davidsito: tocar fuera cierra',!(await modalOpen()));
 await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.keyboard.press('Escape');await ok('Davidsito: Esc cierra',!(await modalOpen()));
 await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.evaluate("document.getElementById('mbox').scrollTop=2000");await p.waitForTimeout(200);await ok('Davidsito: ✕ visible tras bajar',await vis('#mclose'));await p.screenshot({path:'../out/v13_scrolled.png'});await p.click('#mclose');await ok('Davidsito: ✕ cierra tras bajar',!(await modalOpen()));
-await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.click('.ozona[data-z="1"]');await p.click('#mclose');await ok('Davidsito: ✕ cierra desde zona',!(await modalOpen()));
+await p.evaluate(()=>showPop(null));await p.click('#dvbot');await p.click('.dvgrid [data-v=est]');await p.click('.ozona[data-z="1"]');await p.click('#mclose');await ok('Davidsito: ✕ cierra desde zona',!(await modalOpen()));
 await p.click('#fab');await ok('después de Davidsito, ✕ de petición visible',await vis('#mclose'));await p.click('#mclose');
 console.log(R.join('\n'));console.log('errs',errs);await b.close()})();

@@ -35,7 +35,7 @@ const {chromium,rec,mk,shot,asUser,noOverflow}=require('./lib');
  const g=await p.evaluate(s=>({full:s.filter(x=>DONESEC.has(x)).length,part:s.filter(x=>DONEPART.has(x)).length,n:s.length}),d0.secs);
  rec(S,'secciones del recorrido en gris (fuerte '+g.full+', claro '+g.part+' de '+g.n+')',g.full+g.part===g.n);
  await p.evaluate(()=>{if(street.on)try{exitStreet()}catch(e){}tab='av';render();__sheet('max')});await p.waitForTimeout(400);
- const av=await p.evaluate(()=>panel.textContent);rec(S,'Avance refleja recorrido y puertas',/1\s*\/\s*102|1\/102/.test(av.replace(/\s+/g,''))||/1\/102/.test(av),av.slice(0,160));
+ const av=await p.evaluate(()=>panel.textContent);rec(S,'Avance refleja recorrido y puertas',/Hechos 1(?!\d)/.test(av)&&/1 hechos? de/.test(av),av.slice(0,160));
  await shot(p,'D5_avance');
  await p.evaluate(()=>{tab='cal';render()});await p.waitForTimeout(300);rec(S,'Agenda marca el recorrido como hecho',await p.evaluate(()=>!!panel.querySelector('.agi.done')));
  rec(S,'sin desbordes',await noOverflow(p));rec(S,'sin errores',!p._errs.length,p._errs.join(' | '));await ctx.close();

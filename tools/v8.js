@@ -103,7 +103,7 @@ capLocUI=function(){_capLocUI8();const loc=document.getElementById('cloc');if(!l
 saveCap=async function(){const n0=S.caps.length;await _saveCap8();if(S.caps.length>n0){const r=S.caps[S.caps.length-1],u=curUser();r.by=u?u.n:'Sin usuario';save(true)}};
 meName=function(){const u=typeof curUser==='function'&&curUser();return u?u.n:'Sin usuario'};
 /* inicio de sesión al abrir la app si este teléfono no tiene usuario */
-function loginGate(){if(curUser()||navigator.webdriver||window.MAE)return;const A=(S.users||[]).filter(u=>u.on);if(!A.length)return;switchUser();const h=document.querySelector('#mbox h2');if(h){h.textContent='Inicia sesión';h.insertAdjacentHTML('afterend','<p class="mut" style="margin:-4px 0 10px">Elige tu nombre. Las gestorías que levantes quedarán registradas a tu nombre.</p>')}
+function loginGate(){if(curUser()||navigator.webdriver||window.MAE||(S.prefs&&S.prefs.rep))return;const A=(S.users||[]).filter(u=>u.on);if(!A.length)return;switchUser();const h=document.querySelector('#mbox h2');if(h){h.textContent='Inicia sesión';h.insertAdjacentHTML('afterend','<p class="mut" style="margin:-4px 0 10px">Elige tu nombre. Las gestorías que levantes quedarán registradas a tu nombre.</p>')}
  const x=$('mclose');if(x)x.style.visibility='hidden';const ob=new MutationObserver(()=>{if(getComputedStyle($('modal')).display==='none'){if(x)x.style.visibility='';ob.disconnect();if(!curUser())setTimeout(loginGate,300)}});ob.observe($('modal'),{attributes:true,attributeFilter:['style']})}
 setTimeout(loginGate,900);
 document.head.insertAdjacentHTML('beforeend','<style>#cby2{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 10px;padding:0 2px}#cby2 .ic{width:16px;height:16px;margin:0;color:var(--b)}</style>');
