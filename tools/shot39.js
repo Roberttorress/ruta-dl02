@@ -1,0 +1,14 @@
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html';const R=[];const ok=(n,v)=>R.push((v?'✅ ':'❌ ')+n);
+const F='/tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/foto_test.jpg';
+const ctx=await b.newContext({...devices['iPhone 15 Pro Max']});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await p.waitForTimeout(1500);
+await p.evaluate(()=>{S.me=S.users.find(u=>u.n==='Héctor Del Real').id;save(true);openPet(S.caps.find(k=>k.demo&&et3(k)==='pro'))});await p.waitForTimeout(400);
+await p.setInputFiles('#evin',F);await p.waitForTimeout(900);ok('foto agregada en proceso',await p.evaluate(()=>{const c=S.caps.find(k=>k.id===document.getElementById('sg').dataset.id);return c.photos===1&&c.seg.some(s=>s.tipo==='foto')}));
+await p.waitForTimeout(400);ok('miniatura visible',await p.evaluate(()=>document.querySelectorAll('.evw img').length===1));
+await p.click('#sgnext');await p.waitForTimeout(200);ok('panel de resolver',await p.evaluate(()=>!!document.getElementById('sgres')));
+await p.fill('#sgrtxt','Se destapó la coladera');await p.setInputFiles('#sgrin',F);await p.click('#sgrok');await p.waitForTimeout(1200);
+ok('resuelta con evidencia',await p.evaluate(()=>{const c=S.caps.find(k=>k.id===document.getElementById('sg').dataset.id);return c.st==='res'&&c.photos===2&&c.phm[1].res}));
+await p.waitForTimeout(500);ok('etiqueta Resuelta en foto',await p.evaluate(()=>document.querySelectorAll('.evr').length===1));
+await p.screenshot({path:'../out/v39_evid.png'});
+await p.evaluate(()=>{closeModal();tab='cap';render()});await p.waitForTimeout(300);ok('lista muestra fotos',await p.evaluate(()=>!!document.querySelector('.evn')));
+console.log(R.join('\n'));console.log('errs',errs);await b.close()})();
