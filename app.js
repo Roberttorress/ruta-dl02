@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded',()=>deEmoji(document.body));
 
 'use strict';
 /* ===== data (injected) ===== */
-const BUILD='1573c4d1',_D=window.__D;function dec(a){const o=[];let x=0,y=0;for(let k=0;k<a.length;k+=2){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5])}return o}const DAYS=_D.days.map(d=>{d.coords=dec(d.c);delete d.c;return d}),MERC=_D.merc,NT=_D.NT,OUTER=dec(_D.outer);const SECS=_D.secs.map(x=>{x.rings=x.r.map(dec);delete x.r;return x});const SEG=(()=>{const a=_D.seg,o=[];let x=0,y=0;for(let k=0;k<a.length;k+=4){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5,(x+a[k+2])/1e5,(y+a[k+3])/1e5])}return o})();delete window.__D;
+const BUILD='403f535a',_D=window.__D;function dec(a){const o=[];let x=0,y=0;for(let k=0;k<a.length;k+=2){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5])}return o}const DAYS=_D.days.map(d=>{d.coords=dec(d.c);delete d.c;return d}),MERC=_D.merc,NT=_D.NT,OUTER=dec(_D.outer);const SECS=_D.secs.map(x=>{x.rings=x.r.map(dec);delete x.r;return x});const SEG=(()=>{const a=_D.seg,o=[];let x=0,y=0;for(let k=0;k<a.length;k+=4){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5,(x+a[k+2])/1e5,(y+a[k+3])/1e5])}return o})();delete window.__D;
 const DIAD='2027-06-06';
 const FN={1:'Fase 1 · Zona a favor',2:'Fase 2 · Zonas en empate',3:'Fase 3 · Zonas por recuperar'},CM={1:'#1d4f9c',2:'#1d4f9c',3:'#1d4f9c'};
 const CAT={FyC:{c:'#1d4f9c',n:'Ganó Fuerza y Corazón',s:'Fuerza y Corazón'},MC:{c:'#f07d00',n:'Ganó MC',s:'MC'},Morena:{c:'#8a1538',n:'Ganó Morena',s:'Morena'},PT:{c:'#d52b1e',n:'Ganó PT',s:'PT'},PVEM:{c:'#2e9d4f',n:'Ganó PVEM',s:'PVEM'},VIDA:{c:'#7b4fa0',n:'Ganó VIDA',s:'VIDA'}};SECS.forEach(x=>{x.cat0=x.cat;const v=[['FyC',x.fyc],['MC',x.mc],['Morena',x.mo],['PT',x.pt],['PVEM',x.pv],['VIDA',x.vi]].sort((a,b)=>b[1]-a[1]);x.cat=v[0][0];x.w2=v[1][0];x.mgv=v[0][1]-v[1][1];x.mg=x.tot?x.mgv/x.tot:0});
@@ -1659,6 +1659,36 @@ document.head.insertAdjacentHTML('beforeend','<style>@keyframes lvIn{from{opacit
 '#tabs button.on svg,#tabs button[aria-current] svg{animation:tabPop .35s ease}@keyframes tabPop{40%{transform:translateY(-3px) scale(1.12)}}'+
 '.avv{animation:lvIn .4s ease both}.kpi .card,.avk>div,.avt>div{box-shadow:0 1px 0 var(--line)}'+
 '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>');
+
+/* ===== v16 · Davidsito: pantalla de inicio visual al abrir ===== */
+const _openBot16=openBot;openBot=function(v){_openBot16(v||{v:'home'})};
+const _botHead16=botHead;botHead=function(msg){return _botHead16(msg).replace('<div class="chips">','<div class="chips"><button data-v="home">'+svgIc('home')+' Inicio</button>')};
+const _rBot16=rBot;rBot=function(){if(ov.v!=='home'){_rBot16();return}const box=$('mbox'),u=curUser(),hr=new Date().getHours(),t=todayIso();
+ const sal=hr<12?'¡Buenos días':hr<19?'¡Buenas tardes':'¡Buenas noches';const nD=daysTo(DIAD),P=S.caps.filter(k=>k.k==='Petición'&&!k.test),pend=P.filter(k=>k.st!=='res').length,urg=P.filter(k=>k.urg==='urgente'&&k.st!=='res').length;
+ const done=DAYS.filter(d=>dd(d).done).length,td=DAYS.filter(d=>d.fecha===t),ev=fzEvents().filter(e=>e.f===t&&e.tp!=='rec'&&e.tp!=='merc'&&e.est!=='cancel');
+ const ot=orgTot(),pu=ot.dir[0]+ot.zon[0]+ot.sec[0]+ot.rg[0],pn=ot.dir[1]+ot.zon[1]+ot.sec[1]+ot.rg[1],secs=[...new Set(DAYS.flatMap(d=>d.secs))],meta=secs.reduce((a,s)=>a+(SB[s].delta||0),0);
+ let say;if(t<DAYS[0].fecha)say='Faltan <b>'+daysTo(DAYS[0].fecha)+' días</b> para arrancar recorridos. Hoy es buen día para armar la estructura.';
+ else if(td.length)say='Hoy toca recorrer <b>'+esc([...new Set(td.flatMap(d=>d.secs.map(s=>(SB[s].col||'').split(',')[0].trim())))].slice(0,2).join(' y '))+'</b>'+(ev.length?' y tienes <b>'+ev.length+' evento'+(ev.length>1?'s':'')+'</b>':'')+'.';
+ else if(t===DIAD)say='¡Hoy se vota! Todo el equipo a defender las casillas.';else say=ev.length?'Hoy tienes <b>'+ev.length+' evento'+(ev.length>1?'s':'')+'</b> en la agenda.':'Hoy no hay recorrido. Buen día para dar seguimiento a gestorías.';
+ const gv=can('gestorias_ver');if(urg&&gv)say+=' Ojo: <b>'+urg+' gestoría'+(urg>1?'s urgentes':' urgente')+'</b> sin resolver.';
+ const T=[['est','building','Estructura',fmt(pu)+' de '+fmt(pn)+' puestos','#1d4f9c'],['prop','mega','Propuestas',(S.props||[]).length+' propuestas','#009a44'],['hoy','pin','¿Qué toca hoy?',td.length?td.length+' recorrido'+(td.length>1?'s':''):'Sin recorrido','#e37400'],['metas','target','Metas','+'+fmt(meta)+' votos por sumar','#7b4fa0'],
+  ['agn','cal','Agenda',ev.length?ev.length+' evento'+(ev.length>1?'s':'')+' hoy':'Ver la semana','#1d4f9c'],['pet','msg','Gestorías',pend+' pendiente'+(pend===1?'':'s'),urg?'#d93025':'#f29900'],['dd','ballot','Día D',nD>0?'Faltan '+nD+' días':nD===0?'¡Hoy!':'Terminó','#ce1126'],['bus','search','Buscar sección','Votos, metas y colonias','#5f6670']];
+ box.innerHTML='<div class="dvhome"><div class="dvhh"><div class="dvbig">'+DVSVG+'</div><div class="dvbub"><b>'+sal+(u?', '+esc(u.n.split(' ')[0]):'')+'!</b><p>'+say+'</p></div></div>'+
+ '<div class="dvst"><div><b>'+(nD>=0?nD:'—')+'</b><span>días al Día D</span></div><div><b>'+done+'<small>/'+DAYS.length+'</small></b><span>recorridos</span></div>'+(gv?'<div><b style="color:'+(pend?'#d93025':'inherit')+'">'+pend+'</b><span>gestorías abiertas</span></div>':'<div><b>'+ev.length+'</b><span>eventos hoy</span></div>')+'</div>'+
+ '<div class="chips dvgrid">'+T.map(x=>'<button data-v="'+x[0]+'" style="--c:'+x[4]+'"><i>'+svgIc(x[1])+'</i><b>'+x[2]+'</b><span>'+x[3]+'</span></button>').join('')+'</div>'+
+ '<button class="btn sec" id="dvclose">Cerrar</button></div>';
+ box.scrollTop=0;box.querySelectorAll('.dvgrid button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='dd'||v==='agn'||v==='pet'){closeModal();if(v==='dd'){ddv='tab';tab='dd'}else if(v==='agn'){agSeg='rec';tab='cal'}else tab='cap';render();return}ov={v};rBot()});
+ $('dvclose').onclick=closeModal;try{applyPerms()}catch(e){}
+ if(!RMO)box.querySelectorAll('.dvgrid button').forEach((b,i)=>{b.style.animation='lvIn .35s ease '+(80+i*40)+'ms both'})};
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.dvhome{padding-top:2px;padding-right:0!important}.dvhh{display:flex;align-items:flex-end;gap:10px;margin:0 44px 12px 0}.dvbig{width:96px;flex:none;animation:dvWave 2.6s ease-in-out infinite;transform-origin:50% 100%}.dvbig svg{width:100%;height:auto;display:block}@keyframes dvWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) translateY(-2px)}}'+
+'.dvbub{position:relative;flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 12px;margin-bottom:14px;animation:lvIn .4s ease both}.dvbub b{font-size:18px}.dvbub p{margin:4px 0 0;font-size:14.5px;line-height:1.4}'+
+'.dvst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}.dvst>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 6px;text-align:center}.dvst b{display:block;font-size:22px;line-height:1.1}.dvst small{font-size:13px;color:var(--mut,#80868b)}.dvst span{font-size:12px;color:var(--mut,#80868b)}'+
+'.dvgrid{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;overflow:visible!important;padding:0!important}.dvgrid button{display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border-radius:16px!important;padding:12px!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--fg)!important;min-height:104px;position:relative;overflow:hidden}'+
+'.dvgrid button i{width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);display:flex;align-items:center;justify-content:center;margin-bottom:4px}.dvgrid button i .ic{width:20px;height:20px;margin:0}.dvgrid button b{font-size:15.5px}.dvgrid button span{font-size:12.5px;color:var(--mut,#80868b);font-weight:500;line-height:1.3}.dvgrid button::after{content:"";position:absolute;right:-18px;top:-18px;width:56px;height:56px;border-radius:50%;background:var(--c);opacity:.07}'+
+'.dvgrid button:active{transform:scale(.97)}.dvgrid button.permhide{display:none!important}'+
+'</style>');
+PRULES.push(['.chips [data-v=agn]',()=>can('agenda')]);
 
 /* ===== boot ===== */
 window.addEventListener('online',()=>{useTiles=true;tileFail=0;reqDraw()});window.addEventListener('offline',()=>{useTiles=false;reqDraw()});
