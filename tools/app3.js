@@ -65,7 +65,7 @@ function draw(){if(!W)return;const s=sc(),c=cw();ctx.setTransform(DPR,0,0,DPR,0,
  if(!useTiles){ctx.strokeStyle=dark()?'#4a4a4a':'#b9b4a8';ctx.lineWidth=(view.z>=16?1.6:1)/s;ctx.stroke(P_STREETS)}
  {ctx.save();const big=new Path2D();big.rect(c[0]-W/s,c[1]-H/s,2*W/s,2*H/s);big.addPath(P_OUTER);ctx.fillStyle=dark()?'#000':'#fff';ctx.globalAlpha=dark()?.45:.5;ctx.fill(big,'evenodd');ctx.restore()}
  const cs=cur?new Set(cur.secs):null;
- SECS.forEach(x=>{ctx.fillStyle=CAT[x.cat].c;ctx.globalAlpha=(cur?.4:1)*(.2+Math.min(x.mg,.2)/.2*.32)*(dark()?1.15:1);ctx.fill(x.path)});ctx.globalAlpha=1;if(typeof DONESEC!=='undefined'&&DONESEC.size){ctx.fillStyle=dark()?'#4a4a4e':'#9a9a9a';ctx.globalAlpha=cur?.3:.72;SECS.forEach(x=>{if(DONESEC.has(x.s))ctx.fill(x.path)});ctx.globalAlpha=1}
+ SECS.forEach(x=>{ctx.fillStyle=CAT[x.cat].c;ctx.globalAlpha=(cur?.4:1)*(.2+Math.min(x.mg,.2)/.2*.32)*(dark()?1.15:1);ctx.fill(x.path)});ctx.globalAlpha=1;if(typeof DONESEC!=='undefined'&&(DONESEC.size||(window.DONEPART&&DONEPART.size))){ctx.fillStyle=dark()?'#4a4a4e':'#9a9a9a';SECS.forEach(x=>{if(DONESEC.has(x.s)){ctx.globalAlpha=cur?.3:.78;ctx.fill(x.path)}else if(window.DONEPART&&DONEPART.has(x.s)){ctx.globalAlpha=cur?.2:.42;ctx.fill(x.path)}});ctx.globalAlpha=1}
  if(cs)SECS.forEach(x=>{if(cs.has(x.s)){ctx.fillStyle=CAT[x.cat].c;ctx.globalAlpha=.42;ctx.fill(x.path);ctx.globalAlpha=1}});
  if(sel){ctx.fillStyle=CAT[sel.cat].c;ctx.globalAlpha=.55;ctx.fill(sel.path);ctx.globalAlpha=1}
  if(hl)hl.forEach(x=>{ctx.strokeStyle='#e0119d';ctx.lineWidth=4/s;ctx.stroke(x.path)});
@@ -323,4 +323,4 @@ window.addEventListener('online',()=>{useTiles=true;tileFail=0;reqDraw()});windo
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').style.display='none'});
 applyHC();resize();fitBounds(OUTER,.05);render();requestAnimationFrame(()=>{resize();if(!cur)fitBounds(OUTER,.05)});setTimeout(()=>{resize();if(!cur&&!follow)fitBounds(OUTER,.05)},400);$('st').textContent=useTiles?'Toca ◎ para ver dónde estás':'Sin internet: calles guardadas';
 window.__booted=true;var _c=document.getElementById('crash');if(_c)_c.remove();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('🔄 Nueva versión lista · toca para actualizar',15000,()=>location.reload())})})}).catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('🔄 Nueva versión lista · toca para actualizar',15000,()=>location.reload())})})}).catch(()=>{});
