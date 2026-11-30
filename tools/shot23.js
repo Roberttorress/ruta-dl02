@@ -7,7 +7,7 @@ await p.click('#fab');ok('tipo Gestoría en formulario',/gestoría/i.test(await 
 await p.click('#mclose');await p.waitForTimeout(300);
 // add 2 water gestorías for stats
 await p.evaluate(()=>{S.caps.push({id:'a1',k:'Petición',cat:'Agua',ts:Date.now(),st:'pend',sec:1595},{id:'a2',k:'Petición',cat:'Agua',ts:Date.now(),st:'pend',sec:1595});save(true)});
-await p.click('#dvbot');await p.click('.chips button[data-v=prop]');await p.waitForTimeout(300);await p.screenshot({path:'../out/v23_list.png',scale:'css'});
+await p.click('#dvbot');await p.click('#dvprop');await p.waitForTimeout(300);await p.screenshot({path:'../out/v23_list.png',scale:'css'});
 ok('3 propuestas',await p.evaluate(()=>document.querySelectorAll('.oprop').length===3));ok('conteo gestorías de agua',(await p.textContent('.oprop >> nth=0')).includes('2 gestorías'));
 await p.click('.oprop >> nth=0');await p.waitForTimeout(300);await p.screenshot({path:'../out/v23_det.png',scale:'css'});ok('detalle con frase',(await p.textContent('#mbox')).includes('FRASE PARA LA PUERTA'));
 await p.evaluate(()=>document.getElementById('mbox').scrollTop=600);await p.waitForTimeout(200);await p.screenshot({path:'../out/v23_det2.png',scale:'css'});

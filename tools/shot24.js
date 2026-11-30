@@ -29,7 +29,7 @@ ok('C3 gestoría: ve Gestorías y ＋ Gestoría',(await vis('#tabs button[data-t
 await p.click('#tabs button[data-t=cap]');await p.waitForTimeout(300);ok('C3 gestoría: sin botón Excel ni Borrar',!(await vis('#gxls'))&&!(await vis('.pet [data-del]')));
 ok('C3 gestoría: ve nombre del ciudadano',await p.evaluate(()=>panel.textContent.includes('Vecino')));
 await p.click('#tabs button[data-t=mas]');ok('C3 gestoría: sin Usuarios ni Vista maestra',!(await vis('#musers'))&&!(await vis('#mmae')));
-await p.evaluate(()=>showPop(null));await p.click('#dvbot');ok('Davidsito C3: sin Estructura, con Propuestas',!(await vis('.chips [data-v=est]'))&&(await vis('.chips [data-v=prop]')));await p.click('#mclose');await p.waitForTimeout(300);
+await p.evaluate(()=>showPop(null));await p.click('#dvbot');ok('Davidsito C3: sin Estructura, con Propuestas',!(await vis('#mbox [data-go=est]'))&&(await vis('#dvprop')));await p.click('#mclose');await p.waitForTimeout(300);
 // chofer
 await p.evaluate(()=>{S.users.push({id:'u9',n:'Pedro Chofer',rol:'c32',tel:'',pin:'',on:true});S.me='u9';save(true);applyPerms();render()});await p.waitForTimeout(300);
 ok('C3 chofer: ve Agenda, no Gestorías',(await vis('#tabs button[data-t=cal]'))&&!(await vis('#tabs button[data-t=cap]'))&&!(await vis('#fab')));
