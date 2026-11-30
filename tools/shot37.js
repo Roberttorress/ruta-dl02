@@ -17,7 +17,7 @@ ok('pendiente con botón La atiendo yo',await p.evaluate(()=>/La atiendo yo/.tes
 await p.click('#sgnext');await p.waitForTimeout(300);ok('en proceso y responsable',await p.evaluate(()=>{const r=S.caps[S.caps.length-1];return et3(r)==='pro'&&r.resp==='Roberto Torres'&&r.st==='gest'}));
 await p.fill('#sgtxt','Se reportó al 072');await p.press('#sgtxt','Enter');await p.waitForTimeout(300);ok('nota con Enter',await p.evaluate(()=>S.caps[S.caps.length-1].seg.some(s=>s.txt==='Se reportó al 072')));
 await p.screenshot({path:'../out/v37_f2.png'});
-p.once('dialog',d=>d.accept('Ya tiene agua'));await p.click('#sgnext');await p.waitForTimeout(300);ok('resuelta',await p.evaluate(()=>S.caps[S.caps.length-1].st==='res'));
+await p.click('#sgnext');await p.fill('#sgrtxt','Ya tiene agua');await p.click('#sgrok');await p.waitForTimeout(500);ok('resuelta',await p.evaluate(()=>S.caps[S.caps.length-1].st==='res'));
 ok('botón avisar por WhatsApp',await p.evaluate(()=>/Avisarle/.test(document.getElementById('sgnext').textContent)));
 await p.evaluate(()=>document.getElementById('sgnext').addEventListener('click',e=>e.preventDefault()));await p.click('#sgnext');await p.waitForTimeout(500);
 ok('avisado',await p.evaluate(()=>avisado(S.caps[S.caps.length-1])&&!!document.querySelector('.sgdone')));await p.screenshot({path:'../out/v37_f3.png'});
