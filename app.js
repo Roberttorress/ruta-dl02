@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded',()=>deEmoji(document.body));
 
 'use strict';
 /* ===== data (injected) ===== */
-const BUILD='a331b11d',_D=window.__D;function dec(a){const o=[];let x=0,y=0;for(let k=0;k<a.length;k+=2){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5])}return o}const DAYS=_D.days.map(d=>{d.coords=dec(d.c);delete d.c;return d}),MERC=_D.merc,NT=_D.NT,OUTER=dec(_D.outer);const SECS=_D.secs.map(x=>{x.rings=x.r.map(dec);delete x.r;return x});const SEG=(()=>{const a=_D.seg,o=[];let x=0,y=0;for(let k=0;k<a.length;k+=4){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5,(x+a[k+2])/1e5,(y+a[k+3])/1e5])}return o})();delete window.__D;
+const BUILD='c02e8e1f',_D=window.__D;function dec(a){const o=[];let x=0,y=0;for(let k=0;k<a.length;k+=2){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5])}return o}const DAYS=_D.days.map(d=>{d.coords=dec(d.c);delete d.c;return d}),MERC=_D.merc,NT=_D.NT,OUTER=dec(_D.outer);const SECS=_D.secs.map(x=>{x.rings=x.r.map(dec);delete x.r;return x});const SEG=(()=>{const a=_D.seg,o=[];let x=0,y=0;for(let k=0;k<a.length;k+=4){x+=a[k];y+=a[k+1];o.push([x/1e5,y/1e5,(x+a[k+2])/1e5,(y+a[k+3])/1e5])}return o})();delete window.__D;
 const DIAD='2027-06-06';
 const FN={1:'Fase 1 · Zona a favor',2:'Fase 2 · Zonas en empate',3:'Fase 3 · Zonas por recuperar'},CM={1:'#1d4f9c',2:'#1d4f9c',3:'#1d4f9c'};
 const CAT={FyC:{c:'#1d4f9c',n:'Ganó Fuerza y Corazón',s:'Fuerza y Corazón'},MC:{c:'#f07d00',n:'Ganó MC',s:'MC'},Morena:{c:'#8a1538',n:'Ganó Morena',s:'Morena'},PT:{c:'#d52b1e',n:'Ganó PT',s:'PT'},PVEM:{c:'#2e9d4f',n:'Ganó PVEM',s:'PVEM'},VIDA:{c:'#7b4fa0',n:'Ganó VIDA',s:'VIDA'}};SECS.forEach(x=>{x.cat0=x.cat;const v=[['FyC',x.fyc],['MC',x.mc],['Morena',x.mo],['PT',x.pt],['PVEM',x.pv],['VIDA',x.vi]].sort((a,b)=>b[1]-a[1]);x.cat=v[0][0];x.w2=v[1][0];x.mgv=v[0][1]-v[1][1];x.mg=x.tot?x.mgv/x.tot:0});
@@ -2134,7 +2134,7 @@ showPop=function(x){const p=$('pop');if(!x){p.style.display='none';return}const 
   '<div class="ppb"><button data-a="res">'+svgIc('chart')+' Resultados</button>'+(nx&&can('recorridos')?'<button data-a="rec">'+svgIc('route')+' Recorrido</button>':'')+(can('estructura')?'<button data-a="est">'+svgIc('building')+' Estructura</button>':'')+'</div>'+
   '<div class="ppd" hidden><div class="vr-h">Diputación local 2024 · votos por partido</div>'+R.map(r=>'<div class="vr"><div class="vr-t"><span>'+r[0]+'</span><b>'+fmt(r[1])+' <span class="mut">'+(100*r[1]/T).toFixed(1)+'%</span></b></div><div class="vr-b"><i style="width:'+(100*r[1]/T)+'%;background:'+r[2]+'"></i></div>'+(r[3]?'<div class="vr-s">'+r[3]+'</div>':'')+'</div>').join('')+
   '<div class="vr-f">'+fmt(x.tot)+' votos · participación '+x.pa+'% de '+fmt(x.ln)+' con credencial</div></div>';
- p.scrollTop=0;p.querySelectorAll('.ppb button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='res'){const d=p.querySelector('.ppd');d.hidden=!d.hidden;b.classList.toggle('on',!d.hidden)}else if(a==='rec'){openDay(nx)}else if(a==='est'){p.style.display='none';openBot({v:'sec',s:x.s,back:{v:'est'}})}})};
+ p.scrollTop=0;p.querySelectorAll('.ppb button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='res'){const d=p.querySelector('.ppd');d.hidden=!d.hidden;b.classList.toggle('on',!d.hidden)}else if(a==='rec'){openDay(nx)}else if(a==='est'){p.style.display='none';openEst({v:'sec',s:x.s,back:{v:'est'}})}})};
 /* ---------- recorrido: flechas de dirección siempre legibles ---------- */
 arrows=function(d,s){const step=Math.max(25,58*mPerPx()),h=2.7/s;let next=step*.6;ctx.strokeStyle='#fff';ctx.lineWidth=1.9/s;ctx.lineCap='round';ctx.lineJoin='round';
  for(let i=0;i<d.coords.length-1;i++){const L=d.cum[i+1]-d.cum[i];if(L<=0)continue;const a=d.coords[i],b=d.coords[i+1],ax=wx(a[0]),ay=wy(a[1]),bx=wx(b[0]),by=wy(b[1]),ang=Math.atan2(by-ay,bx-ax);
@@ -2195,6 +2195,166 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.ppb{display:flex;gap:6px;margin-top:10px}.ppb button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;font:inherit;font-size:12.5px;font-weight:700;color:var(--acc);background:var(--accbg);border:0;border-radius:10px;padding:8px 6px;cursor:pointer;white-space:nowrap}.ppb button .ic{width:14px;height:14px;margin:0}.ppb button.on{background:var(--acc);color:var(--card)}.ppd{margin-top:6px}'+
 '</style>');
 lyApply();
+
+/* ===== v21 · Estructura como sección propia · Davidsito como resumen del día ===== */
+/* ---------- Estructura: organigrama, zonas, secciones, metas y búsqueda, en el panel ---------- */
+let estv={v:'est'};
+function openEst(v){if(!can('estructura')){toast('Tu usuario no tiene acceso a la estructura');return}estv=v||{v:'est'};closeModal();tab='est';render();if(panel.getBoundingClientRect().height<140&&window.__sheet)window.__sheet('mid')}
+function estGo(v){estv=v;render()}
+function estBack(){estGo(estv.back||(estv.v==='sec'&&zoneOf(estv.s)?{v:'zona',z:zoneOf(estv.s).i}:{v:'est'}))}
+function rEst(){rcSync();const v=estv.v,pc=(a,b)=>b?Math.min(100,Math.round(100*a/b)):0;let h='';
+ const mini=(l,a,b,c)=>'<div class="omini"><span>'+l+'</span><b>'+fmt(a)+'<small> / '+fmt(b)+'</small></b><div class="obar"><i style="width:'+pc(a,b)+'%;background:'+c+'"></i></div></div>';
+ const nav='<div class="chips estnav">'+[['est','building','Organigrama'],['metas','target','Metas'],['bus','search','Buscar sección']].map(c=>'<button data-ev="'+c[0]+'" class="'+(v===c[0]?'on':'')+'">'+svgIc(c[1])+' '+c[2]+'</button>').join('')+'</div>';
+ const back=l=>'<button class="btn sec sm bk2" id="oback">'+svgIc('chev','flip')+' '+l+'</button>';
+ if(v==='est'){const t=orgTot(),tot=t.dir[0]+t.zon[0]+t.sec[0]+t.rg[0],need=t.dir[1]+t.zon[1]+t.sec[1]+t.rg[1];
+  h='<h1>Estructura</h1>'+nav+
+  '<div class="ddhero">'+ring(tot/need,'#1d4f9c',pc(tot,need)+'%','cubierto')+'<div><b>'+fmt(tot)+' de '+fmt(need)+' puestos de mando</b><span>Dirección '+t.dir[0]+'/'+t.dir[1]+' · Zonas '+t.zon[0]+'/'+t.zon[1]+' · Seccionales '+t.sec[0]+'/'+t.sec[1]+' · Generales '+t.rg[0]+'/'+t.rg[1]+'</span></div></div>'+
+  '<div class="omn">'+mini('Promotores (1 por cada 10 votos)',t.pro[0],t.pro[1],'#009a44')+mini('Representantes de casilla',t.rc[0],t.rc[1],'#ce1126')+'</div>'+
+  '<h2>Dirección <span class="mut">toca un puesto para poner nombre y teléfono</span></h2><div class="otree"><div class="oslot v2 big cand"><i class="oav dvav">'+DVSVG+'</i><div><span class="orole">Candidato · Diputación local</span><b class="oname">David de la Peña</b><em class="osub">PRI · Fuerza y Corazón por Nuevo León</em></div></div><div class="oline"></div>'+slot('sup','Diputado(a) suplente','Fórmula con David',true)+'<div class="oline"></div>'+slot('cg','Coordinación general',AREAS[0][2],true)+'<div class="oline"></div><div class="ogrid">'+AREAS.slice(1).map(a=>slot(a[0],a[1],a[2])).join('')+'</div></div>'+
+  '<h2>Territorio <span class="mut">4 zonas · toca una para ver sus secciones</span></h2>'+ZN.map(z=>{let sc=0,pr=0,pn=0;z.secs.forEach(s=>{if(has('s'+s))sc++;pn+=prNeed(s);pr+=Math.min(oc('pr'+s),prNeed(s))});const zc=op('z'+z.i),ok_=zc&&zc.n;
+   return '<div class="ozona v2" data-z="'+z.i+'"><div class="ozh"><i class="oav'+(ok_?'':' emp')+'">'+(ok_?esc(ini(zc.n)):svgIc('plus'))+'</i><div><b>Zona '+(z.i+1)+' · '+esc(z.n)+'</b><span>'+(ok_?esc(zc.n):'<em class="warn">Sin coordinador de zona</em>')+'</span></div>'+svgIc('chev')+'</div><div class="ozs"><span>'+z.secs.length+' secciones</span><span>'+fmt(z.ln)+' electores</span><span>meta '+fmt(z.meta)+'</span><span>'+z.cas+' casillas</span></div><div class="omn">'+mini('Seccionales',sc,z.secs.length,'#1d4f9c')+mini('Promotores',pr,pn,'#009a44')+'</div></div>'}).join('')+
+  '<h2>Defensa del voto <span class="mut">Día D</span></h2><div class="card"><div class="omn">'+mini('Representantes generales',t.rg[0],t.rg[1],'#ce1126')+mini('De casilla',t.rc[0],t.rc[1],'#ce1126')+'</div><div class="mut" style="margin-top:6px">Los generales se asignan dentro de cada zona. Los de casilla se cargan en Día D → Preparación (se pueden pegar desde Excel).</div>'+(can('diad')?'<button class="btn sec sm" id="ogodd" style="margin-top:8px">'+svgIc('ballot')+' Ir a Día D</button>':'')+'</div>'+
+  '<button class="btn sec" id="ocsv">'+svgIc('share')+' Compartir estructura (CSV)</button>'}
+ else if(v==='zona'){const z=ZN[estv.z];
+  h=back('Estructura')+'<h1>Zona '+(z.i+1)+' · '+esc(z.n)+'</h1>'+slot('z'+z.i,'Coordinación de zona',z.secs.length+' secciones · meta '+fmt(z.meta)+' votos',true)+
+  '<h2>Representantes generales <span class="mut">'+z.rg+' · uno por cada 10 casillas</span></h2><div class="ogrid">'+Array.from({length:z.rg},(_,j)=>slot('rg'+z.i+'_'+j,'General '+(j+1),'')).join('')+'</div>'+
+  '<h2>Secciones <span class="mut">'+z.secs.length+' · toca una para asignar</span></h2>'+z.secs.map(s=>{const x=SB[s],p=op('s'+s),pn=prNeed(s),rn=rcNeed(s),pr=Math.min(oc('pr'+s),pn),rc=Math.min(oc('rc'+s),rn);
+   return '<div class="item osec v2" data-s="'+s+'"><i class="oav sm'+(p&&p.n?'':' emp')+'" style="--c:'+CAT[x.cat].c+'">'+(p&&p.n?esc(ini(p.n)):pad(s).slice(-2))+'</i><div style="flex:1;min-width:0"><div class="t">'+pad(s)+' · '+(p&&p.n?esc(p.n):'<span class="warn">sin seccional</span>')+'</div><div class="m">'+esc((x.col||'').split(',')[0])+' · meta '+fmt(x.meta)+'</div><div class="osb"><span>Promotores '+pr+'/'+pn+'</span><div class="obar"><i style="width:'+pc(pr,pn)+'%;background:#009a44"></i></div><span>Casilla '+rc+'/'+rn+'</span><div class="obar"><i style="width:'+pc(rc,rn)+'%;background:#ce1126"></i></div></div></div>'+svgIc('chev')+'</div>'}).join('')}
+ else if(v==='sec'){const s=estv.s,x=SB[s],p=op('s'+s)||{},z=zoneOf(s),rn=rcNeed(s),rc=Math.min(oc('rc'+s),rn),b=estv.back,tel=String(p.t||'').replace(/\D/g,'').slice(-10);
+  h=back(b&&b.v==='bus'?'Buscar':b&&b.v==='metas'?'Metas':b&&b.v==='est'?'Estructura':z?'Zona '+(z.i+1):'Estructura')+'<h1>Sección '+pad(s)+'</h1><div class="mut" style="margin:-4px 0 8px">'+CAT[x.cat].n+' · '+esc((x.col||'').split(',').slice(0,2).join(','))+'</div>'+
+  '<div class="ddk"><div><b>'+fmt(x.ln)+'</b><span>electores</span></div><div><b>'+fmt(x.meta)+'</b><span>meta 2027</span></div><div><b>+'+fmt(x.delta)+'</b><span>por sumar</span></div><div><b>'+casOf(s)+'</b><span>casillas</span></div></div>'+
+  '<h2>Coordinador(a) seccional</h2><div class="cq2"><input id="on" placeholder="Nombre" value="'+esc(p.n||'')+'"><input id="ot" type="tel" inputmode="tel" placeholder="Teléfono" value="'+esc(p.t||'')+'"></div>'+(tel?'<div class="sgcall" style="margin-top:6px"><a class="sgc1" href="tel:'+tel+'">'+svgIc('phone')+' Llamar</a><a class="sgc2" target="_blank" rel="noopener" href="https://wa.me/52'+tel+'">'+svgIc('msg')+' WhatsApp</a></div>':'')+
+  ctr('pr'+s,'Promotores registrados',prNeed(s),'Meta: 1 promotor por cada 10 votos de la meta')+
+  '<h2>Representantes de casilla</h2><div class="card"><div class="row" style="justify-content:space-between"><span>'+casOf(s)+' casillas × 2</span><b>'+rc+' <span class="mut">/ '+rn+'</span></b></div><div class="obar"><i style="width:'+pc(rc,rn)+'%;background:#ce1126"></i></div>'+(can('diad')?'<button class="btn sec sm" id="ogocas" style="margin-top:6px">'+svgIc('ballot')+' Asignar en Día D</button>':'')+'</div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn" id="osave">Guardar</button><button class="btn sec" id="omap">'+svgIc('map')+' Ver en mapa</button></div>'}
+ else if(v==='per'){const p=op(estv.k)||{},tel=String(p.t||'').replace(/\D/g,'').slice(-10);
+  h=back('Volver')+'<h1>'+esc(estv.r)+'</h1><div class="mut" style="margin:-4px 0 8px">Anota quién es responsable y su teléfono.</div>'+
+  '<input id="on" placeholder="Nombre" value="'+esc(p.n||'')+'"><input id="ot" type="tel" inputmode="tel" placeholder="Teléfono (10 dígitos)" value="'+esc(p.t||'')+'"><textarea id="onote" rows="2" placeholder="Notas (opcional)">'+esc(p.x||'')+'</textarea>'+
+  (tel?'<div class="sgcall" style="margin:6px 0"><a class="sgc1" href="tel:'+tel+'">'+svgIc('phone')+' Llamar</a><a class="sgc2" target="_blank" rel="noopener" href="https://wa.me/52'+tel+'">'+svgIc('msg')+' WhatsApp</a></div>':'')+
+  '<div class="row"><button class="btn" id="osave">Guardar</button>'+(p.n?'<button class="btn sec" id="odel">Quitar</button>':'')+'</div>'}
+ else if(v==='metas'){const L=Object.values(SB),M=L.reduce((a,x)=>a+x.meta,0),Dl=L.reduce((a,x)=>a+x.delta,0),base=L.reduce((a,x)=>a+(x.fyc||0),0),top=L.slice().sort((a,b)=>b.delta-a.delta).slice(0,8),mx=top[0].delta;
+  h='<h1>Estructura</h1>'+nav+
+  '<div class="fzhero"><div class="fzh1"><span>Meta 2027</span><b style="color:var(--acc)">'+fmt(M)+'</b><em>votos en '+L.length+' secciones</em></div><div class="omet"><i style="width:'+pc(base,M)+'%"></i><i class="p" style="width:'+(100-pc(base,M))+'%"></i></div><div class="omel"><span><i style="background:#1d4f9c"></i>Votos 2024: <b>'+fmt(base)+'</b></span><span><i class="p"></i>Por sumar: <b>+'+fmt(Dl)+'</b></span></div></div>'+
+  '<h2>Por zona</h2>'+ZN.map(z=>{const d=z.secs.reduce((a,s)=>a+(SB[s]?SB[s].delta:0),0);return '<div class="ozm" data-z="'+z.i+'"><div><b>Zona '+(z.i+1)+'</b><span>'+esc(z.n)+'</span></div><div class="obar"><i style="width:'+pc(z.meta-d,z.meta)+'%;background:#1d4f9c"></i></div><div class="ozn"><b>'+fmt(z.meta)+'</b><em>+'+fmt(d)+'</em></div></div>'}).join('')+
+  '<h2>Dónde hay más que sumar</h2>'+top.map(x=>'<div class="item osec v2" data-s="'+x.s+'"><i class="oav sm" style="--c:'+CAT[x.cat].c+'">'+pad(x.s).slice(-2)+'</i><div style="flex:1;min-width:0"><div class="t">'+pad(x.s)+' · '+esc((x.col||'').split(',')[0])+'</div><div class="obar" style="margin:5px 0 2px"><i style="width:'+pc(x.delta,mx)+'%;background:#f29900"></i></div><div class="m">meta '+fmt(x.meta)+'</div></div><b class="opl">+'+fmt(x.delta)+'</b></div>').join('')}
+ else if(v==='bus'){h='<h1>Estructura</h1>'+nav+'<input id="oq" inputmode="search" placeholder="Número de sección o colonia. Ej. 1012 o Mitras" value="'+esc(estv.q||'')+'"><div id="oqr"></div>'}
+ panel.innerHTML='<div class="estw">'+h+'</div>';bindEst()}
+function bindEst(){const q=(s,f)=>panel.querySelectorAll(s).forEach(f),v=estv.v;
+ q('.estnav button',b=>b.onclick=()=>estGo({v:b.dataset.ev}));
+ q('.oslot[data-k]',e=>e.onclick=()=>estGo({v:'per',k:e.dataset.k,r:e.dataset.r,back:estv}));
+ q('.ozona',e=>e.onclick=()=>estGo({v:'zona',z:+e.dataset.z}));q('.ozm',e=>e.onclick=()=>estGo({v:'zona',z:+e.dataset.z}));
+ q('.osec',e=>e.onclick=()=>estGo({v:'sec',s:+e.dataset.s,back:estv}));
+ q('[data-c]',b=>b.onclick=()=>{const i=$('c_'+b.dataset.c);i.value=Math.max(0,(+i.value||0)+(+b.dataset.d))});
+ const bk=$('oback');if(bk)bk.onclick=estBack;
+ const sv=$('osave');if(sv)sv.onclick=()=>{const n=$('on').value.trim(),t=$('ot').value.trim(),k=v==='sec'?'s'+estv.s:estv.k;
+  if(n||t)S.org.p[k]={n,t,x:$('onote')?$('onote').value.trim():(S.org.p[k]||{}).x||''};else delete S.org.p[k];
+  if(v==='sec'){const i=$('c_pr'+estv.s);if(i)S.org.c['pr'+estv.s]=Math.max(0,+i.value||0)}save(true);toast('Guardado');estBack()};
+ const dl=$('odel');if(dl)dl.onclick=()=>{delete S.org.p[estv.k];save(true);estBack()};
+ const mp=$('omap');if(mp)mp.onclick=()=>{const x=SB[estv.s];sel=x;fitBounds(x.rings[0],.3);showPop(x);reqDraw()};
+ const cs=$('ocsv');if(cs)cs.onclick=orgCsv;
+ const gd=$('ogodd');if(gd)gd.onclick=()=>{ddv='prep';tab='dd';render()};const gc=$('ogocas');if(gc)gc.onclick=()=>{ddf={z:'all',st:'all',q:pad(estv.s)};ddv='cas';tab='dd';render()};
+ const oq=$('oq');if(oq){const go=()=>{const s=oq.value.trim().toUpperCase();estv.q=oq.value;const r=s.length<2?[]:Object.values(SB).filter(x=>pad(x.s).indexOf(s)>=0||(x.col||'').toUpperCase().indexOf(s)>=0).slice(0,20);
+  $('oqr').innerHTML=r.map(x=>{const p=op('s'+x.s);return '<div class="item osec v2" data-s="'+x.s+'"><i class="oav sm'+(p&&p.n?'':' emp')+'" style="--c:'+CAT[x.cat].c+'">'+(p&&p.n?esc(ini(p.n)):pad(x.s).slice(-2))+'</i><div style="flex:1;min-width:0"><div class="t">'+pad(x.s)+' · '+(p&&p.n?esc(p.n):'sin seccional')+'</div><div class="m">'+esc((x.col||'').split(',').slice(0,3).join(','))+'</div></div>'+svgIc('chev')+'</div>'}).join('')||(s.length>=2?'<p class="mut">Sin resultados.</p>':'<p class="mut">Escribe al menos 2 letras o números.</p>');
+  $('oqr').querySelectorAll('.osec').forEach(e=>e.onclick=()=>estGo({v:'sec',s:+e.dataset.s,back:{v:'bus',q:oq.value}}))};oq.oninput=go;go()}}
+const _render21=render;render=function(){if(tab!=='est'){_render21();return}if(!can('estructura')){tab='hoy';_render21();return}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='mas'));rEst();panel.scrollTop=0;try{liven(panel)}catch(e){}lyLegend()};
+/* acceso desde Más */
+const _rMas21=rMas;rMas=function(){_rMas21();const l=panel.querySelector('.mlist');if(!l)return;const add=(id,ic,t,s,f)=>{const b=document.createElement('button');b.className='mitem';b.id=id;b.innerHTML=svgIc(ic)+'<span><b>'+t+'</b><em>'+s+'</em></span>'+svgIc('chev');b.onclick=f;l.prepend(b)};
+ if(can('propuestas'))add('mprop','mega','Propuestas','Qué decir en la puerta',()=>openBot({v:'prop'}));
+ if(can('estructura')){const t=orgTot();add('mest','building','Estructura',(t.dir[0]+t.zon[0]+t.sec[0]+t.rg[0])+' de '+(t.dir[1]+t.zon[1]+t.sec[1]+t.rg[1])+' puestos · zonas, secciones y metas',()=>openEst())}};
+/* ---------- Davidsito: el resumen del día ---------- */
+function dvData(){const t=todayIso(),now=Date.now(),gv=can('gestorias_ver'),rv=can('recorridos')||can('avance');
+ const td=rv?DAYS.filter(d=>d.fecha===t):[],ev=can('agenda')||can('recorridos')?fzEvents().filter(e=>e.f===t&&!e.del&&e.tp!=='rec'&&e.tp!=='merc'&&e.est!=='cancel').sort((a,b)=>String(a.hi||'').localeCompare(String(b.hi||''))):[];
+ const late=rv?DAYS.filter(d=>d.fecha<t&&!dd(d).done):[],done=DAYS.filter(d=>dd(d).done).length;
+ const P=gv?S.caps.filter(c=>gOpen3(c)):[],age=c=>Math.floor((now-(c.ts||now))/864e5),urg=P.filter(c=>c.urg==='urgente'),old=P.filter(c=>c.urg!=='urgente'&&et3(c)==='rec'&&age(c)>=3).sort((a,b)=>(a.ts||0)-(b.ts||0));
+ const res=gv?S.caps.filter(c=>c.k==='Petición'&&!c.test&&et3(c)==='res').length:0;
+ const fa=typeof fzBoss==='function'&&fzBoss()?fzAlerts():[],ck=can('diad')?DDCK.filter(a=>!S.dd.ck[a[0]]&&t>a[1]):[];
+ const fav=S.tally.filter(x=>!x.test&&x.r==='fav').length,meta=[...new Set(DAYS.flatMap(d=>d.secs))].reduce((a,s)=>a+(SB[s].delta||0),0);
+ let est=null;if(can('estructura')){rcSync();const o=orgTot();est=[o.dir[0]+o.zon[0]+o.sec[0]+o.rg[0],o.dir[1]+o.zon[1]+o.sec[1]+o.rg[1]]}
+ return {t,td,ev,late,done,P,urg,old,res,fa,ck,fav,meta,est,age,gv,rv,nD:daysTo(DIAD),att:late.length+urg.length+fa.length+ck.length}}
+function dvSay(D){const t=D.t,cols=d=>[...new Set(d.flatMap(x=>x.secs.map(s=>tcase((SB[s].col||'').split(',')[0].trim()))))].slice(0,2).join(' y '),n=(k,s,p)=>k+' '+(k===1?s:p);let m;
+ const pend=D.td.filter(d=>!dd(d).done);
+ if(t===DIAD)m='¡Hoy se vota! Que no falte ningún representante en las casillas.';
+ else if(D.td.length&&!pend.length)m='Ya quedaron los recorridos de hoy. ¡Bien!';
+ else if(pend.length)m='Hoy toca recorrer <b>'+esc(cols(pend))+'</b>'+(D.ev.length?' y hay <b>'+n(D.ev.length,'evento','eventos')+'</b>':'')+'.';
+ else if(D.ev.length)m='Hoy hay <b>'+n(D.ev.length,'evento','eventos')+'</b> en la agenda.';
+ else if(t<DAYS[0].fecha)m='Faltan <b>'+daysTo(DAYS[0].fecha)+' días</b> para arrancar recorridos. Buen momento para armar la estructura.';
+ else if(t>DAYS.at(-1).fecha&&t<DIAD)m='Veda electoral: no hay actos de campaña. Toca revisar la defensa del voto.';
+ else m='Hoy no hay recorrido ni eventos. Buen día para dar seguimiento a gestorías.';
+ if(D.urg.length)m+=' Ojo: <b>'+n(D.urg.length,'gestoría urgente','gestorías urgentes')+'</b> sin resolver.';else if(D.late.length)m+=' Hay <b>'+n(D.late.length,'recorrido atrasado','recorridos atrasados')+'</b>.';return m}
+function dvText(D){const L=[],km=d=>(d.len/1000).toFixed(1)+' km',f=new Date(D.t+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+ L.push('*Resumen del día · Distrito 02*',f.charAt(0).toUpperCase()+f.slice(1)+(D.nD>0?' · faltan '+D.nD+' días para el Día D':''),'');
+ const H=D.td.map(d=>'• Recorrido '+d.turno.toLowerCase()+' · '+km(d)+' · secc. '+d.secs.map(pad).join(', ')+(dd(d).done?' ✓':'')).concat(D.ev.map(e=>'• '+(e.hi?e.hi+' ':'')+(e.n||AGN[e.tp]||'Evento')+(e.lug?' · '+e.lug:'')));
+ L.push('*Hoy toca*',...(H.length?H:['• Sin recorrido ni eventos']),'');
+ const A=[];if(D.late.length)A.push('• '+D.late.length+' recorrido'+(D.late.length>1?'s':'')+' atrasado'+(D.late.length>1?'s':''));if(D.fa.length)A.push('• Fiscalización: '+D.fa.length+' pendiente'+(D.fa.length>1?'s':''));if(D.ck.length)A.push('• Día D: '+D.ck.length+' paso'+(D.ck.length>1?'s':'')+' de preparación vencido'+(D.ck.length>1?'s':''));
+ if(A.length)L.push('*Va atrasado*',...A,'');
+ if(D.gv)L.push('*Gestorías*','• '+D.P.length+' abiertas'+(D.urg.length?' ('+D.urg.length+' urgentes)':'')+' · '+D.res+' resueltas','');
+ const C=[];if(D.rv)C.push('• Recorridos: '+D.done+' de '+DAYS.length);if(can('avance'))C.push('• A favor identificados: '+fmt(D.fav)+' de '+fmt(D.meta)+' por sumar');if(D.est)C.push('• Estructura: '+D.est[0]+' de '+D.est[1]+' puestos');
+ if(C.length)L.push('*Cómo vamos*',...C);return L.join('\n').trim()}
+function dvBrief(){const box=$('mbox'),D=dvData(),u=curUser(),hr=new Date().getHours(),sal=hr<12?'¡Buenos días':hr<19?'¡Buenas tardes':'¡Buenas noches',pc=(a,b)=>b?Math.min(100,Math.round(100*a/b)):0,km=d=>(d.len/1000).toFixed(1)+' km';
+ const row=(a,ic,col,t,s,r)=>'<button class="dvr" '+a+' style="--c:'+col+'"><i>'+svgIc(ic)+'</i><span><b>'+t+'</b>'+(s?'<em>'+s+'</em>':'')+'</span>'+(r||svgIc('chev'))+'</button>';
+ const sd=d=>fdate(d.fecha,{weekday:'short',day:'numeric',month:'short'});
+ let h='<div class="dvhome"><div class="dvhh"><div class="dvbig">'+DVSVG+'</div><div class="dvbub"><b>'+sal+(u?', '+esc(u.n.split(' ')[0]):'')+'!</b><p>'+dvSay(D)+'</p></div></div>'+
+  '<div class="dvst"><div><b>'+(D.nD>=0?D.nD:'—')+'</b><span>días al Día D</span></div>'+(D.rv?'<div><b>'+D.done+'<small>/'+DAYS.length+'</small></b><span>recorridos</span></div>':'<div><b>'+D.ev.length+'</b><span>eventos hoy</span></div>')+(D.gv?'<div><b style="color:'+(D.P.length?'#d93025':'inherit')+'">'+D.P.length+'</b><span>gestorías abiertas</span></div>':'<div><b>'+D.ev.length+'</b><span>eventos hoy</span></div>')+'</div>';
+ /* hoy toca */
+ const H=D.td.map(d=>{const ok=dd(d).done;return row('data-day="'+d.dia+'"',d.turno==='Mañana'?'sun':'sunset',ok?'#1a9d2b':'#1d4f9c','Recorrido · '+d.turno.toLowerCase(),km(d)+' · '+esc(d.secs.map(s=>pad(s)).join(', ')),ok?'<u class="dvok">'+svgIc('check')+' hecho</u>':'')}).concat(D.ev.map(e=>{const k=AGT[e.tp]||AGT.otr;return row('data-ev="'+e.id+'"',k[0],k[1],esc(e.n||AGN[e.tp]||'Evento'),(e.hi?esc(e.hi)+(e.hf?'–'+esc(e.hf):'')+' · ':'')+esc(e.lug||AGN[e.tp]||''))}));
+ h+='<h2>Hoy toca</h2>'+(H.length?H.join(''):'<div class="dvnone">'+svgIc('check')+' Sin recorrido ni eventos hoy</div>');
+ /* va atrasado */
+ const A=[];if(D.late.length){D.late.slice(0,2).forEach(d=>A.push(row('data-day="'+d.dia+'"','route','#d93025','Recorrido del '+sd(d)+' · '+d.turno.toLowerCase(),'Secc. '+esc(d.secs.map(s=>pad(s)).join(', ')))));if(D.late.length>2)A.push(row('data-go="av"','clock','#d93025','Otros '+(D.late.length-2)+' recorridos atrasados','Ver el avance completo'))}
+ if(D.fa.length)A.push(row('data-go="fz"','receipt','#d93025','Fiscalización: '+D.fa.length+' pendiente'+(D.fa.length>1?'s':''),esc(D.fa[0].t)));
+ if(D.ck.length)A.push(row('data-go="ddp"','ballot','#d93025','Día D: '+D.ck.length+' paso'+(D.ck.length>1?'s':'')+' vencido'+(D.ck.length>1?'s':''),esc(D.ck[0][2])));
+ if(A.length)h+='<h2>Va atrasado</h2>'+A.join('');
+ /* gestorías que urgen */
+ if(D.gv){const G=D.urg.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).concat(D.old).slice(0,3);
+  if(G.length)h+='<h2>Gestorías que urgen</h2>'+G.map(c=>{const a=D.age(c);return row('data-pet="'+c.id+'"',CATI[c.cat]||'pin',stcK(c),esc(c.cat||'Gestoría')+(c.urg==='urgente'?' · <span style="color:#d93025">urgente</span>':''),esc(String(c.t||'').slice(0,60))+' · '+(a<1?'hoy':a===1?'ayer':'hace '+a+' días')+(c.sec?' · secc. '+pad(c.sec):''))}).join('')+(D.P.length>G.length?row('data-go="cap"','msg','#5f6670','Ver las '+D.P.length+' abiertas',''):'');
+  else if(D.P.length)h+='<h2>Gestorías</h2>'+row('data-go="cap"','msg','#f29900',D.P.length+' abierta'+(D.P.length>1?'s':'')+', ninguna urgente','Ver la lista')}
+ /* cómo vamos */
+ const B=[];if(D.rv)B.push(['av','Recorridos',D.done,DAYS.length,'#1a9d2b']);if(can('avance'))B.push(['av','A favor identificados',D.fav,D.meta,'#1d4f9c']);if(D.est)B.push(['est','Estructura cubierta',D.est[0],D.est[1],'#7b4fa0']);
+ if(B.length)h+='<h2>Cómo vamos</h2><div class="dvbars">'+B.map(b=>'<button data-go="'+b[0]+'"><span>'+b[1]+'</span><b>'+fmt(b[2])+'<small> / '+fmt(b[3])+'</small></b><div class="obar"><i style="width:'+pc(b[2],b[3])+'%;background:'+b[4]+'"></i></div></button>').join('')+'</div>';
+ h+='<div class="dvact"><button class="btn" id="dvshare" style="background:#25d366">'+svgIc('share')+' Compartir resumen</button>'+(can('propuestas')?'<button class="btn sec" id="dvprop">'+svgIc('mega')+' Propuestas</button>':'')+'</div><button class="btn sec" id="dvclose">Cerrar</button></div>';
+ box.innerHTML=h;box.scrollTop=0;const go=f=>{closeModal();f()};
+ box.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>go(()=>openDay(DAYS.find(d=>String(d.dia)===b.dataset.day))));
+ box.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const e=fzEvents().find(x=>String(x.id)===b.dataset.ev);if(e){$('mbox').classList.remove('orgbox');agView(e)}});
+ box.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{const c=S.caps.find(x=>x.id===b.dataset.pet);if(c){$('mbox').classList.remove('orgbox');openPet(c)}});
+ box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='est'){openEst();return}go(()=>{if(g==='fz'){openFis();return}if(g==='ddp'){ddv='prep';tab='dd'}else tab=g;render()})});
+ $('dvshare').onclick=()=>openLink('https://wa.me/?text='+encodeURIComponent(dvText(dvData())));const pb=$('dvprop');if(pb)pb.onclick=()=>{ov={v:'prop'};rBot()};$('dvclose').onclick=closeModal;
+ if(!RMO)box.querySelectorAll('.dvr,.dvbars button').forEach((b,i)=>{b.style.animation='lvIn .32s ease '+(60+i*35)+'ms both'});dvBadge()}
+/* Davidsito ya solo tiene dos caras: el resumen y las propuestas */
+openBot=function(v){if(v&&/^(est|zona|sec|per|metas|bus)$/.test(v.v)){openEst(v);return}ov=v&&/^prop/.test(v.v)&&can('propuestas')?v:{v:'home'};const b=$('mbox');b._v=null;$('modal').style.display='flex';b.classList.add('orgbox');rBot();try{if(S.org.day!==todayIso()){S.org.day=todayIso();S.org.seen=1;save()}}catch(e){}};
+botHead=function(msg){return '<div class="dvtop"><div class="dvhead"><div class="dvmini">'+DVSVG+'</div><div class="dvsay">'+msg+'</div></div></div>'};
+rBot=function(){const box=$('mbox'),v=ov.v;if(!/^prop/.test(v)){ov={v:'home'};dvBrief();box._v='home';return}let h='';const back=l=>'<button class="btn sec sm bk2" id="oback">'+svgIc('chev','flip')+' '+l+'</button>';
+ if(v==='prop'){h=botHead('Estas son las <b>propuestas de David</b> para el Distrito 02. Toca una para ver el argumento completo y la frase para la puerta.')+back('Resumen')+S.props.map((pr,i)=>{const st=propStats(pr);return '<div class="card oprop" data-i="'+i+'" style="cursor:pointer"><div class="row" style="gap:10px;align-items:flex-start"><div style="font-size:30px;line-height:1">'+esc(pr.ico)+'</div><div style="flex:1"><b style="font-size:17px">'+esc(pr.t)+'</b><div class="mut" style="margin-top:3px">“'+esc(pr.f)+'”</div>'+(st.n?'<div style="margin-top:4px;font-size:13px;font-weight:600;color:var(--acc)">'+st.n+' gestoría'+(st.n>1?'s':'')+' de este tema</div>':'')+'</div>'+svgIc('chev')+'</div></div>'}).join('')+'<div class="row"><button class="btn sec" id="opadd">'+svgIc('plus')+' Agregar</button><button class="btn sec" id="opall">'+svgIc('share')+' Compartir todas</button></div>'}
+ else if(v==='propd'){const pr=S.props[ov.i],st=propStats(pr);h=botHead(esc(pr.ico)+' <b>'+esc(pr.t)+'</b>')+back('Propuestas')+
+  '<div class="card" style="background:var(--accbg);border-color:transparent"><div class="mut" style="font-size:12px;font-weight:700">FRASE PARA LA PUERTA</div><div style="font-size:17px;font-weight:700;margin-top:3px">“'+esc(pr.f)+'”</div></div>'+
+  '<h3>El problema</h3><p>'+esc(pr.p)+'</p><h3>Lo que propone</h3>'+pr.b.map((x,k)=>'<div style="display:flex;flex-wrap:nowrap;gap:10px;align-items:flex-start;margin:8px 0"><b style="flex:none;margin-top:1px;width:24px;height:24px;border-radius:12px;background:var(--acc);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:13px">'+(k+1)+'</b><div style="flex:1;min-width:0">'+esc(x)+'</div></div>').join('')+
+  '<h3>Cómo lo hará como diputado local</h3><p>'+esc(pr.c)+'</p>'+(st.n?'<h3>Lo que dice la calle</h3><div class="card"><b>'+st.n+'</b> gestoría'+(st.n>1?'s':'')+' registradas de este tema'+(st.top.length?'<div class="mut">Secciones con más: '+st.top.map(t=>pad(t[0])+' ('+t[1]+')').join(', ')+'</div>':'')+'</div>':'')+
+  '<div class="row"><a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(propText(pr))+'">'+svgIc('share')+' Compartir</a><button class="btn sec" id="opedit">Editar</button></div>'}
+ else{const pr=ov.i==null?{ico:'📌',t:'',f:'',p:'',b:['','',''],c:'',cats:null}:S.props[ov.i];h=botHead(ov.i==null?'Nueva propuesta':'Editar propuesta')+back('Volver')+
+  '<div class="row" style="gap:6px"><input id="pico" value="'+esc(pr.ico)+'" style="flex:none;width:60px;text-align:center;font-size:22px"><input id="pt" placeholder="Título" value="'+esc(pr.t)+'" style="flex:1"></div><textarea id="pf" rows="2" placeholder="Frase corta para la puerta">'+esc(pr.f)+'</textarea><textarea id="pp" rows="4" placeholder="El problema (con datos)">'+esc(pr.p)+'</textarea>'+
+  [0,1,2].map(k=>'<textarea id="pb'+k+'" rows="2" placeholder="Propuesta '+(k+1)+'">'+esc(pr.b[k]||'')+'</textarea>').join('')+'<textarea id="pc" rows="3" placeholder="Cómo lo hará como diputado local">'+esc(pr.c)+'</textarea>'+
+  '<button class="btn" id="psave">Guardar</button>'+(ov.i!=null?'<button class="btn sec" id="pdel" style="color:#b3261e">Borrar propuesta</button>':'')+'<button class="btn sec" id="preset">Restaurar las 3 propuestas originales</button>'}
+ box.innerHTML=h+'<button class="btn sec" id="obotclose" style="margin-top:14px">Cerrar</button>';box.scrollTop=0;if(box._v!==v){if(box._v)animIn(box,'inF');box._v=v}bindBot()};
+bindBot=function(){const box=$('mbox'),q=(s,f)=>box.querySelectorAll(s).forEach(f),on=(id,f)=>{const e=$(id);if(e)e.onclick=f},go=o=>{ov=o;rBot()};
+ on('obotclose',closeModal);on('oback',()=>go(ov.back||(ov.v==='prop'?{v:'home'}:{v:'prop'})));
+ q('.oprop',e=>e.onclick=()=>go({v:'propd',i:+e.dataset.i,back:{v:'prop'}}));
+ on('opadd',()=>go({v:'prope',i:null,back:{v:'prop'}}));on('opall',()=>openLink('https://wa.me/?text='+encodeURIComponent('Propuestas de David de la Peña · Distrito 02\n\n'+S.props.map(propText).join('\n\n———\n\n'))));
+ on('opedit',()=>go({v:'prope',i:ov.i,back:{v:'propd',i:ov.i,back:{v:'prop'}}}));
+ on('psave',()=>{const t=$('pt').value.trim();if(!t){toast('Ponle título');return}const o={ico:$('pico').value.trim()||'📌',t,f:$('pf').value.trim(),p:$('pp').value.trim(),b:[0,1,2].map(k=>$('pb'+k).value.trim()).filter(Boolean),c:$('pc').value.trim()};let i=ov.i;if(i==null){o.id='p'+Date.now();o.cats=null;S.props.push(o);i=S.props.length-1}else Object.assign(S.props[i],o);save(true);toast('Propuesta guardada');go({v:'propd',i,back:{v:'prop'}})});
+ on('pdel',()=>{if(!confirm('¿Borrar esta propuesta?'))return;S.props.splice(ov.i,1);save(true);go({v:'prop'})});
+ on('preset',()=>{if(!confirm('¿Restaurar las 3 propuestas originales? Se pierden tus cambios.'))return;S.props=JSON.parse(JSON.stringify(PROP0));save(true);go({v:'prop'})})};
+/* globo y aviso sobre el botón de Davidsito */
+function dvBadge(){const b=$('dvbot');if(!b)return;let g=$('dvbdg');if(!g){g=document.createElement('i');g.id='dvbdg';b.appendChild(g)}let n=0;try{n=dvData().att}catch(e){}g.textContent=n>99?'99+':n;g.hidden=!n}
+(function(){const u=$('dvbub');if(!u)return;setTimeout(()=>{try{dvBadge();if(S.org.bub===todayIso()||!S.me)return;S.org.bub=todayIso();const D=dvData(),p=[];const k=D.td.filter(d=>!dd(d).done).length;if(k)p.push(k+' recorrido'+(k>1?'s':''));if(D.ev.length)p.push(D.ev.length+' evento'+(D.ev.length>1?'s':''));if(D.urg.length)p.push(D.urg.length+' urgente'+(D.urg.length>1?'s':''));
+  u.textContent=p.length?'Hoy: '+p.join(' · '):'Toca para ver el resumen de hoy';u.style.display='block';setTimeout(()=>{u.style.display='none'},6000)}catch(e){}},1600)})();
+let dvT=0;const _save21=save;save=function(){const r=_save21.apply(this,arguments);clearTimeout(dvT);dvT=setTimeout(dvBadge,400);return r};
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.estw>h1{margin-bottom:8px}.estnav{margin:0 0 12px}.estw .ddhero{margin-top:0}.estw input,.estw textarea{margin:5px 0}.estw .cq2{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}.estw .cq2 input{margin:0}'+
+'.dvbub p b{font-size:inherit}.oslot.v2.empty{border-color:var(--line)}.dvhome h2{font-size:15px;margin:16px 0 6px;letter-spacing:0;color:var(--mut);font-weight:700;text-transform:none}'+
+'.dvr{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 11px;margin:6px 0;cursor:pointer;box-shadow:0 1px 2px #0000000a}.dvr:active{transform:scale(.985)}.dvr>i{width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);display:flex;align-items:center;justify-content:center;flex:none}.dvr>i .ic{width:20px;height:20px;margin:0}.dvr>span{flex:1;min-width:0;display:flex;flex-direction:column}.dvr b{font-size:15px;line-height:1.25}.dvr em{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dvr>.ic{width:16px;height:16px;margin:0;color:var(--mut);flex:none}'+
+'.dvok{text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#1a9d2b;flex:none}.dvok .ic{width:14px;height:14px;margin:0}.dvnone{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px}.dvnone .ic{width:16px;height:16px;margin:0;color:#1a9d2b}'+
+'.dvbars{display:grid;gap:6px}.dvbars button{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;cursor:pointer}.dvbars span{font-size:13px;color:var(--mut)}.dvbars b{font-size:15px;font-variant-numeric:tabular-nums}.dvbars small{font-weight:500;font-size:12px;color:var(--mut)}.dvbars .obar{grid-column:1/3;margin:3px 0 0}'+
+'.dvact{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin:16px 0 8px}.dvact .btn{margin:0}.dvact .btn:only-child{grid-column:1/3}'+
+'#dvbdg{position:absolute;top:2px;right:0;min-width:20px;height:20px;border-radius:10px;background:#d93025;color:#fff;font:700 11.5px/20px system-ui;font-style:normal;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--card);pointer-events:none}#dvbdg[hidden]{display:none}'+
+'</style>');
 
 /* ===== boot ===== */
 window.addEventListener('online',()=>{useTiles=true;tileFail=0;reqDraw()});window.addEventListener('offline',()=>{useTiles=false;reqDraw()});
