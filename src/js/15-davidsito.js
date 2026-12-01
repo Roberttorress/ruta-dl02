@@ -80,15 +80,15 @@ function propStats(pr) {
 function propText(pr) {
   return (
     pr.ico +
-    ' ' +
+    ' *' +
     pr.t +
-    '\n\n"' +
+    '*\n\n💬 "' +
     pr.f +
-    '"\n\nEl problema: ' +
+    '"\n\n📌 *El problema:* ' +
     pr.p +
-    '\n\nLo que propone David de la Peña:\n' +
-    pr.b.map((x, i) => i + 1 + '. ' + x).join('\n') +
-    '\n\nCómo lo va a hacer: ' +
+    '\n\n✅ *Lo que propone David de la Peña:*\n' +
+    pr.b.map((x, i) => ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'][i] + ' ' + x).join('\n') +
+    '\n\n🛠️ *Cómo lo va a hacer:* ' +
     pr.c
   );
 }
@@ -175,34 +175,34 @@ function dvText(D) {
     km = (d) => (d.len / 1000).toFixed(1) + ' km',
     f = new Date(D.t + 'T12:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
   L.push(
-    '*Resumen del día · Distrito 02*',
-    f.charAt(0).toUpperCase() + f.slice(1) + (D.nD > 0 ? ' · faltan ' + D.nD + ' días para el Día D' : ''),
+    '🇲🇽 *Resumen del día · Distrito 02* 💪',
+    '📅 ' + f.charAt(0).toUpperCase() + f.slice(1) + (D.nD > 0 ? '\n⏳ Faltan *' + D.nD + ' días* para el Día D' : ''),
     '',
   );
   const H = D.td
     .map(
-      (d) => '• Recorrido ' + d.turno.toLowerCase() + ' · ' + km(d) + ' · secc. ' + d.secs.map(pad).join(', ') + (dd(d).done ? ' ✓' : ''),
+      (d) => (dd(d).done ? '✅' : '🚶') + ' Recorrido ' + d.turno.toLowerCase() + ' · ' + km(d) + ' · secc. ' + d.secs.map(pad).join(', '),
     )
-    .concat(D.ev.map((e) => '• ' + (e.hi ? e.hi + ' ' : '') + (e.n || AGN[e.tp] || 'Evento') + (e.lug ? ' · ' + e.lug : '')));
-  L.push('*Hoy toca*', ...(H.length ? H : ['• Sin recorrido ni eventos']), '');
+    .concat(D.ev.map((e) => '📍 ' + (e.hi ? e.hi + ' ' : '') + (e.n || AGN[e.tp] || 'Evento') + (e.lug ? ' · ' + e.lug : '')));
+  L.push('🗓️ *Hoy toca*', ...(H.length ? H : ['😌 Sin recorrido ni eventos']), '');
   const A = [];
   if (D.late.length)
-    A.push('• ' + D.late.length + ' recorrido' + (D.late.length > 1 ? 's' : '') + ' atrasado' + (D.late.length > 1 ? 's' : ''));
-  if (D.fa.length) A.push('• Fiscalización: ' + D.fa.length + ' pendiente' + (D.fa.length > 1 ? 's' : ''));
+    A.push('🔴 ' + D.late.length + ' recorrido' + (D.late.length > 1 ? 's' : '') + ' atrasado' + (D.late.length > 1 ? 's' : ''));
+  if (D.fa.length) A.push('🧾 Fiscalización: ' + D.fa.length + ' pendiente' + (D.fa.length > 1 ? 's' : ''));
   if (D.ck.length)
-    A.push('• Día D: ' + D.ck.length + ' paso' + (D.ck.length > 1 ? 's' : '') + ' de preparación vencido' + (D.ck.length > 1 ? 's' : ''));
-  if (A.length) L.push('*Va atrasado*', ...A, '');
+    A.push('🗳️ Día D: ' + D.ck.length + ' paso' + (D.ck.length > 1 ? 's' : '') + ' de preparación vencido' + (D.ck.length > 1 ? 's' : ''));
+  if (A.length) L.push('⚠️ *Va atrasado*', ...A, '');
   if (D.gv)
     L.push(
-      '*Gestorías*',
-      '• ' + D.P.length + ' abiertas' + (D.urg.length ? ' (' + D.urg.length + ' urgentes)' : '') + ' · ' + D.res + ' resueltas',
+      '🙋 *Gestorías*',
+      '📂 ' + D.P.length + ' abiertas' + (D.urg.length ? ' · 🔥 ' + D.urg.length + ' urgentes' : '') + ' · ✅ ' + D.res + ' resueltas',
       '',
     );
   const C = [];
-  if (D.rv) C.push('• Recorridos: ' + D.done + ' de ' + DAYS.length);
-  if (can('avance')) C.push('• A favor identificados: ' + fmt(D.fav) + ' de ' + fmt(D.meta) + ' por sumar');
-  if (D.est) C.push('• Estructura: ' + D.est[0] + ' de ' + D.est[1] + ' puestos');
-  if (C.length) L.push('*Cómo vamos*', ...C);
+  if (D.rv) C.push('👣 Recorridos: ' + D.done + ' de ' + DAYS.length);
+  if (can('avance')) C.push('👍 A favor identificados: ' + fmt(D.fav) + ' de ' + fmt(D.meta) + ' por sumar');
+  if (D.est) C.push('🧩 Estructura: ' + D.est[0] + ' de ' + D.est[1] + ' puestos');
+  if (C.length) L.push('📈 *Cómo vamos*', ...C, '', '¡Vamos con todo! 💚🤍❤️');
   return L.join('\n').trim();
 }
 function dvBrief() {
@@ -599,7 +599,7 @@ function bindBot() {
   on('opall', () =>
     openLink(
       'https://wa.me/?text=' +
-        encodeURIComponent('Propuestas de David de la Peña · Distrito 02\n\n' + S.props.map(propText).join('\n\n———\n\n')),
+        encodeURIComponent('🇲🇽 *Propuestas de David de la Peña · Distrito 02*\n\n' + S.props.map(propText).join('\n\n———\n\n')),
     ),
   );
   on('opedit', () => go({ v: 'prope', i: ov.i, back: { v: 'propd', i: ov.i, back: { v: 'prop' } } }));

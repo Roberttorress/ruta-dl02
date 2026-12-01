@@ -229,7 +229,7 @@ function rMas() {
     if (q('gslink'))
       q('gslink').onclick = async () => {
         const l = gsLink(),
-          t = 'Abre este enlace en tu teléfono para conectar la app DL02 a la hoja de gestorías (no lo compartas fuera del equipo):\n' + l;
+          t = '🔗 Abre este enlace en tu teléfono para conectar la app DL02 a la hoja de gestorías.\n🔒 No lo compartas fuera del equipo.\n' + l;
         if (navigator.share) {
           try {
             await navigator.share({ text: t });

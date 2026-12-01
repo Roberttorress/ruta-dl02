@@ -102,11 +102,11 @@ function waLink(c) {
         pend:
           'Hola ' +
           f +
-          ', soy David de la Peña. Tomé nota de tu gestoría de ' +
+          ', soy David de la Peña 👋. Tomé nota de tu gestoría de ' +
           w +
-          '. Ya quedó registrada y te aviso en cuanto tenga avance. Gracias por recibirme.',
-        gest: 'Hola ' + f + ', tu gestoría de ' + w + ' ya está en trámite. Te mantengo al tanto.',
-        res: 'Hola ' + f + ', tu gestoría de ' + w + ' quedó resuelta. Cualquier cosa, aquí estoy.',
+          ' 📝. Ya quedó registrada y te aviso en cuanto tenga avance. ¡Gracias por recibirme! 🙏',
+        gest: 'Hola ' + f + ' 👋, tu gestoría de ' + w + ' ya está en trámite ⏳. Te mantengo al tanto.',
+        res: 'Hola ' + f + ' 👋, ¡tu gestoría de ' + w + ' quedó resuelta! ✅ Cualquier cosa, aquí estoy. 💚',
       }[c.st],
     )
   );
@@ -153,14 +153,14 @@ async function sharePet(c) {
     ' ' +
     KL(c.k) +
     (c.cat ? ' · ' + c.cat : '') +
-    (c.urg === 'urgente' ? ' 🔥URGENTE' : '') +
+    (c.urg === 'urgente' ? ' 🔥 URGENTE' : '') +
     '\n' +
-    (c.nom && can('gestorias_datos') ? 'Solicita: ' + c.nom + (c.tel ? ' (' + c.tel + ')' : '') + '\n' : '') +
-    (c.dir && can('gestorias_datos') ? 'Dirección: ' + c.dir + '\n' : '') +
-    (c.sec ? 'Sección ' + pad(c.sec) + (c.col ? ' · ' + c.col : '') + '\n' : '') +
+    (c.nom && can('gestorias_datos') ? '👤 Solicita: ' + c.nom + (c.tel ? ' (' + c.tel + ')' : '') + '\n' : '') +
+    (c.dir && can('gestorias_datos') ? '🏠 Dirección: ' + c.dir + '\n' : '') +
+    (c.sec ? '📍 Sección ' + pad(c.sec) + (c.col ? ' · ' + c.col : '') + '\n' : '') +
     (c.t || '') +
-    (c.lat ? '\nhttps://maps.google.com/?q=' + c.lat + ',' + c.lon : '') +
-    '\n' +
+    (c.lat ? '\n🗺️ https://maps.google.com/?q=' + c.lat + ',' + c.lon : '') +
+    '\n🕒 ' +
     new Date(c.ts).toLocaleString('es-MX');
   if (navigator.share) {
     try {
@@ -385,7 +385,7 @@ function sgWa(c) {
     e = etOf(c);
   const m = {
     rec:
-      'Hola ' + f + ', soy del equipo de David de la Peña. Tu gestoría de ' + w + ' quedó registrada y te avisamos en cuanto haya avance.',
+      'Hola ' + f + ' 👋, soy del equipo de David de la Peña. Tu gestoría de ' + w + ' quedó registrada 📝 y te avisamos en cuanto haya avance. ¡Gracias! 🙏',
     can: isTeam(c)
       ? 'Hola ' +
         f +
@@ -393,7 +393,7 @@ function sgWa(c) {
         w +
         ' ya la tiene asignada nuestro equipo' +
         (c.resp ? ' (' + c.resp + ')' : '') +
-        '. Te avisamos en cuanto avance.'
+        ' 🙌. Te avisamos en cuanto avance.'
       : 'Hola ' +
         f +
         ', tu gestoría de ' +
@@ -401,7 +401,7 @@ function sgWa(c) {
         ' ya se canalizó a ' +
         (c.dep || 'la dependencia') +
         (c.fol ? ' con el folio ' + c.fol : '') +
-        '. Nosotros le damos seguimiento.',
+        ' 📨. Nosotros le damos seguimiento.',
     pro:
       'Hola ' +
       f +
@@ -409,9 +409,9 @@ function sgWa(c) {
       w +
       ' ya está en atención' +
       (c.dep && !isTeam(c) ? ' por ' + c.dep : '') +
-      '. Te mantenemos al tanto.',
-    res: 'Hola ' + f + ', tu gestoría de ' + w + ' quedó resuelta. ¿Nos confirmas que todo quedó bien?',
-    cer: 'Hola ' + f + ', gracias por confirmarnos. Aquí seguimos para lo que necesites.',
+      ' ⏳. Te mantenemos al tanto.',
+    res: 'Hola ' + f + ' 👋, ¡tu gestoría de ' + w + ' quedó resuelta! ✅ ¿Nos confirmas que todo quedó bien?',
+    cer: 'Hola ' + f + ', ¡gracias por confirmarnos! 🙏 Aquí seguimos para lo que necesites. 💚',
     np:
       'Hola ' +
       f +

@@ -416,23 +416,23 @@ function bindDD() {
       const m =
         '🗳 DL02 · Corte ' +
         now5() +
-        '\nInstaladas ' +
+        '\n✅ Instaladas ' +
         r.inst +
         '/' +
         r.cas +
-        ' · Con representante ' +
+        ' · 👥 Con representante ' +
         r.rep +
         '/' +
         r.cas +
-        '\nIncidencias abiertas ' +
+        '\n⚠️ Incidencias abiertas ' +
         r.inc +
         ' (graves ' +
         r.incG +
-        ')\nActas ' +
+        ')\n🧾 Actas ' +
         r.act +
         '/' +
         r.cas +
-        '\nDavid ' +
+        '\n📊 David ' +
         fmt(r.b.d) +
         ' · Morena y aliados ' +
         fmt(r.b.m) +
@@ -1626,7 +1626,7 @@ function rDD() {
   };
   const lk = () =>
     share(
-      'Representantes DL02: el domingo 6 de junio abre este link, elige tu casilla y manda tus reportes desde ahí. La clave de acceso se da en la capacitación.\n' +
+      '🗳️ *Representantes DL02*\n📅 El domingo 6 de junio abre este link, elige tu casilla y manda tus reportes desde ahí 📲.\n🔑 La clave de acceso se da en la capacitación.\n¡Gracias por cuidar el voto! 💪\n' +
         repLink(),
       repLink(),
     );

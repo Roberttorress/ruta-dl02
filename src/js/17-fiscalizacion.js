@@ -244,7 +244,7 @@ function bindAg() {
               .map((r) => r[1])
               .join('; '),
         ).join('\n') +
-        '\nTotal ejercido: ' +
+        '\n💵 Total ejercido: ' +
         money(fzSpent().s) +
         ' de ' +
         money(S.fz.cfg.tope);
