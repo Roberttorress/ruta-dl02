@@ -1511,7 +1511,7 @@ a .ic {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #1d4f9c 0 55%, #009a44 55% 70%, #e9e9e9 70% 85%, #ce1126 85%);
+  background: linear-gradient(90deg, #009a44 0 33.33%, #e9e9e9 33.33% 66.66%, #ce1126 66.66%);
   z-index: 4;
   pointer-events: none;
 }
@@ -1521,7 +1521,7 @@ a .ic {
   height: 4px;
   border-radius: 2px;
   margin: -4px 0 12px;
-  background: linear-gradient(90deg, #1d4f9c 0 55%, #009a44 55% 70%, #e9e9e9 70% 85%, #ce1126 85%);
+  background: linear-gradient(90deg, #009a44 0 33.33%, #e9e9e9 33.33% 66.66%, #ce1126 66.66%);
 }
 .btn {
   border-radius: 12px;
