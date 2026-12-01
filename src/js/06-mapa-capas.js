@@ -798,4 +798,4 @@ function gTap(x, y) {
   reqDraw();
   return true;
 }
-lyApply();
+/* lyApply() se llama al final del arranque (99-arranque): las capas de gestorías y estructura usan funciones de módulos posteriores. */

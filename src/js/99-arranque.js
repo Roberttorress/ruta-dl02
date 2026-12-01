@@ -25,6 +25,11 @@ setTimeout(() => {
   if (!cur && !follow) fitBounds(OUTER, 0.05);
 }, 400);
 $('gst').textContent = useTiles ? 'Toca ◎ para ver dónde estás' : 'Sin internet: calles guardadas';
+try {
+  lyApply();
+} catch (e) {
+  console.error(e);
+}
 window.__booted = true;
 var _c = document.getElementById('crash');
 if (_c) _c.remove();
