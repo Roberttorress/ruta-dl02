@@ -424,7 +424,12 @@ function lyMenu() {
     (S.prefs.gOff ? '' : ' checked') +
     '> Gestorías</label><label class="sw"><input type="checkbox" id="ly_c"' +
     (S.prefs.casL ? ' checked' : '') +
-    '> Casillas</label>' +
+    '> Casillas</label><label class="sw"><input type="checkbox" id="ly_b"' +
+    (S.prefs.bardL ? ' checked' : '') +
+    '> Bardas</label>' +
+    (can('estructura')
+      ? '<label class="sw"><input type="checkbox" id="ly_m"' + (S.prefs.manzL ? ' checked' : '') + '> Casas de manzaneras</label>'
+      : '') +
     '<button class="btn sec" id="ly_x" style="margin-top:10px">Listo</button>';
   $('modal').style.display = 'flex';
   $('mbox').scrollTop = 0;
@@ -449,7 +454,46 @@ function lyMenu() {
     save();
     reqDraw();
   };
+  $('ly_b').onchange = (e) => {
+    S.prefs.bardL = e.target.checked;
+    save();
+    reqDraw();
+    if (e.target.checked && !(S.bardas || []).length) toast('Todavía no hay bardas registradas');
+  };
+  if ($('ly_m'))
+    $('ly_m').onchange = (e) => {
+      S.prefs.manzL = e.target.checked;
+      save();
+      reqDraw();
+      if (e.target.checked && !(S.manzCasas || []).length) toast('Todavía no hay casas de manzaneras registradas');
+    };
   $('ly_x').onclick = closeModal;
+}
+/* Bardas y casas de manzaneras: por ahora sin datos. S.bardas y S.manzCasas serán listas de {lat, lon, ...}
+   cuando se carguen desde el servidor. Las casas de manzaneras solo las ve quien tiene permiso de estructura. */
+function drawPuntosExtra() {
+  const capas = [];
+  if (S.prefs.bardL) capas.push([S.bardas || [], '#C8102E', 'B']);
+  if (S.prefs.manzL && can('estructura')) capas.push([S.manzCasas || [], '#006847', 'M']);
+  capas.forEach(([lista, color, letra]) =>
+    lista.forEach((g) => {
+      if (g.lat == null || g.lon == null) return;
+      const q = proj(g.lon, g.lat);
+      if (q[0] < -20 || q[0] > W + 20 || q[1] < -20 || q[1] > H + 20) return;
+      ctx.beginPath();
+      ctx.arc(q[0], q[1], 9, 0, 2 * Math.PI);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(letra, q[0], q[1] + 0.5);
+    }),
+  );
 }
 (function () {
   const gp = $('gps'),

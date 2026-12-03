@@ -326,6 +326,7 @@ function draw() {
     });
   if (drawTop) drawTop();
   drawCasillas();
+  drawPuntosExtra();
   drawCallouts();
   if (!window.MAE && view.z >= 14)
     S.caps.forEach((k) => {
