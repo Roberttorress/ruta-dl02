@@ -325,6 +325,7 @@ function draw() {
       ctx.fill();
     });
   if (drawTop) drawTop();
+  drawCalor();
   drawCasillas();
   drawPuntosExtra();
   drawCallouts();

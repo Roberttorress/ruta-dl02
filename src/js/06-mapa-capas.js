@@ -426,7 +426,9 @@ function lyMenu() {
     (S.prefs.casL ? ' checked' : '') +
     '> Casillas</label><label class="sw"><input type="checkbox" id="ly_b"' +
     (S.prefs.bardL ? ' checked' : '') +
-    '> Bardas</label>' +
+    '> Bardas</label><label class="sw"><input type="checkbox" id="ly_h"' +
+    (S.prefs.heatL ? ' checked' : '') +
+    '> Mapa de calor de gestorías</label>' +
     (can('estructura')
       ? '<label class="sw"><input type="checkbox" id="ly_m"' + (S.prefs.manzL ? ' checked' : '') + '> Casas de manzaneras</label>'
       : '') +
@@ -451,6 +453,11 @@ function lyMenu() {
   };
   $('ly_c').onchange = (e) => {
     S.prefs.casL = e.target.checked;
+    save();
+    reqDraw();
+  };
+  $('ly_h').onchange = (e) => {
+    S.prefs.heatL = e.target.checked;
     save();
     reqDraw();
   };

@@ -1,4 +1,4 @@
-const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html';const R=[];const ok=(n,v)=>R.push((v?'✅ ':'❌ ')+n);
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///home/claude/dl02/out/site/index.html';const R=[];const ok=(n,v)=>R.push((v?'✅ ':'❌ ')+n);
 const ctx=await b.newContext({...devices['iPhone 15 Pro Max'],geolocation:{latitude:25.7105,longitude:-100.3395,accuracy:12},permissions:['geolocation']});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await p.waitForTimeout(1500);
 const D=await p.evaluate(()=>{const c=SECS.find(x=>x.s===1595)||SECS[10];const R=c.rings[0];const cx=R.reduce((a,q)=>a+q[0],0)/R.length,cy=R.reduce((a,q)=>a+q[1],0)/R.length;return [cx,cy]});

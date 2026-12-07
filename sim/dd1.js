@@ -21,12 +21,12 @@ const seed=()=>{CASL.slice(0,120).forEach((c,i)=>{const x=cset(c.id);x.np='Rep '
  // representante en su propio teléfono con el link
  const ctx=await b.newContext({...devices['iPhone 13'],timezoneId:'America/Monterrey'});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1');Object.defineProperty(navigator,'webdriver',{get:()=>false});const N=Date,T=new N('2027-06-06T07:40:00-06:00').getTime(),R=N.now();window.Date=class extends N{constructor(...a){a.length?super(...a):super(T+(N.now()-R))}static now(){return T+(N.now()-R)}}});
  const r=await ctx.newPage();const errs=[];r.on('pageerror',e=>errs.push(e.message));let opened=[];await r.addInitScript(()=>{window.__links=[];const oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__links.push(this.href)}});
- await r.goto(link.replace(/^.*\/index\.html/,URL).replace(/^https?:\/\/[^?]*\?/,URL+'?'));await r.waitForTimeout(2200);await r.screenshot({path:'/tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/sim/shots/DD_rep1.png'});
+ await r.goto(link.replace(/^.*\/index\.html/,URL).replace(/^https?:\/\/[^?]*\?/,URL+'?'));await r.waitForTimeout(2200);await r.screenshot({path:'/home/claude/dl02/sim/shots/DD_rep1.png'});
  rec(S,'rep: entra directo, sin pedir sesión ni pestañas',await r.evaluate(()=>document.body.classList.contains('repmode')&&getComputedStyle(document.getElementById('tabs')).display==='none'&&getComputedStyle(document.getElementById('modal')).display==='none'));
  rec(S,'rep: casilla preseleccionada y WhatsApp configurado',await r.evaluate(()=>S.dd.my==='1595-B'&&waNum()==='8199998888'));
  await r.click('#e_inow');await r.waitForTimeout(300);rec(S,'rep: un toque registra instalación con hora',await r.evaluate(()=>/^07:4/.test(cg('1595-B').i)&&cg('1595-B').rp===true));
  await r.click('#e_send');await r.waitForTimeout(400);const l=await r.evaluate(()=>window.__links.slice(-1)[0]||'');rec(S,'rep: Guardar y enviar abre WhatsApp a la sala de guerra con el código',/wa\.me\/528199998888\?text=/.test(l)&&/%23DD%7C1595-B/.test(l),l.slice(0,120));
- await r.screenshot({path:'/tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/sim/shots/DD_rep2.png'});
+ await r.screenshot({path:'/home/claude/dl02/sim/shots/DD_rep2.png'});
  const msg=decodeURIComponent(l.split('text=')[1]||'');
  await r.reload();await r.waitForTimeout(1800);rec(S,'rep: al recargar sigue en su casilla',await r.evaluate(()=>document.body.classList.contains('repmode')&&!!document.getElementById('reped')));rec(S,'rep sin errores',!errs.length,errs.join('|'));
  // sala de guerra importa

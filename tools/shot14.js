@@ -1,6 +1,6 @@
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[],R=[];
 const ok=(n,c)=>R.push((c?'✅ ':'❌ ')+n);
-const URL='file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html';
+const URL='file:///home/claude/dl02/out/site/index.html';
 async function mk(time,q){const ctx=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1,offline:true});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());if(time)await p.clock.install({time:new Date(time)});await p.goto(URL+(q||''));await p.waitForTimeout(1200);return {ctx,p}}
 const sh=(p,n)=>p.screenshot({path:'../out/v15_'+n+'.png'});
 // ===== Día D on election day =====

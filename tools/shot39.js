@@ -1,5 +1,5 @@
-const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html';const R=[];const ok=(n,v)=>R.push((v?'✅ ':'❌ ')+n);
-const F='/tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/foto_test.jpg';
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///home/claude/dl02/out/site/index.html';const R=[];const ok=(n,v)=>R.push((v?'✅ ':'❌ ')+n);
+const F='/home/claude/dl02/out/foto_test.jpg';
 const ctx=await b.newContext({...devices['iPhone 15 Pro Max']});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await p.waitForTimeout(1500);
 await p.evaluate(()=>{S.me=S.users.find(u=>u.n==='Héctor Del Real').id;save(true);openPet(S.caps.find(k=>k.demo&&et3(k)==='pro'))});await p.waitForTimeout(400);

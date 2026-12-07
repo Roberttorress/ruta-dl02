@@ -1,5 +1,5 @@
 const {chromium,devices}=require('playwright');const fs=require('fs');
-const ROOT='/tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad';
+const ROOT='/home/claude/dl02';
 const URL=process.env.SIMURL||('file://'+ROOT+'/out/site/index.html');
 const OUT=ROOT+'/sim/results.jsonl';
 function rec(scn,name,ok,info){const r={scn,name,ok:!!ok,info:info===undefined?'':String(info).slice(0,300)};fs.appendFileSync(OUT,JSON.stringify(r)+'\n');console.log((ok?'✅ ':'❌ ')+scn+' · '+name+(info!==undefined&&!ok?' → '+r.info:''))}

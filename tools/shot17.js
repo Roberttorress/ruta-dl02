@@ -1,6 +1,6 @@
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
 const ctx=await b.newContext({...devices['iPhone 15 Pro Max'],deviceScaleFactor:1,colorScheme:'dark',offline:true});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
-const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html');await p.waitForTimeout(1200);
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/claude/dl02/out/site/index.html');await p.waitForTimeout(1200);
 const H=()=>p.evaluate(()=>({side:document.getElementById('side').offsetHeight,map:document.getElementById('mapwrap').offsetHeight,cv:document.getElementById('cv').clientHeight,tabsBottom:Math.round(document.getElementById('tabs').getBoundingClientRect().bottom),vh:innerHeight}));
 console.log('mid',JSON.stringify(await H()));await p.screenshot({path:'../out/v17_mid.png'});
 const g=await p.$('#grab');const bb=await g.boundingBox();

@@ -2,7 +2,7 @@ const {chromium,devices}=require('playwright');(async()=>{const b=await chromium
 const ctx=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1,offline:true,geolocation:{latitude:25.70,longitude:-100.36,accuracy:8},permissions:['geolocation']});
 await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
-await p.goto('file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html');await p.waitForTimeout(1500);
+await p.goto('file:///home/claude/dl02/out/site/index.html');await p.waitForTimeout(1500);
 const vis=sel=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.getClientRects().length>0},sel);
 const ok=async(name,cond)=>{R.push((cond?'✅ ':'❌ ')+name)};
 const modalOpen=()=>p.waitForTimeout(300).then(()=>p.evaluate(()=>document.getElementById('modal').style.display==='flex'));

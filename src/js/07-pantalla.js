@@ -348,6 +348,11 @@ function render() {
   panel.scrollTop = 0;
   if (tab !== 'est') tabAnim();
   try {
+    visual(tab);
+  } catch (e) {
+    console.error(e);
+  }
+  try {
     liven(panel);
   } catch (e) {}
   lyLegend();

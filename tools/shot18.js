@@ -1,7 +1,7 @@
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
 for(const scheme of ['light','dark']){
 const ctx=await b.newContext({...devices['iPhone 15 Pro Max'],deviceScaleFactor:2,colorScheme:scheme,offline:false});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
-const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html');await p.waitForTimeout(2500);
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/claude/dl02/out/site/index.html');await p.waitForTimeout(2500);
 await p.screenshot({path:`../out/v18_${scheme}_hoy.png`,scale:'css'});
 if(scheme==='light'){
  const pt=()=>p.evaluate(()=>{const q=proj(-100.345,25.735);const r=cv.getBoundingClientRect();return [Math.round(q[0]+r.left),Math.round(q[1]+r.top),H]});

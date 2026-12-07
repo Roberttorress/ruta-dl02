@@ -1,4 +1,4 @@
-const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html';const R=[];const ok=(n,v)=>R.push((v?'✅ ':'❌ ')+n);
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///home/claude/dl02/out/site/index.html';const R=[];const ok=(n,v)=>R.push((v?'✅ ':'❌ ')+n);
 const ctx=await b.newContext({...devices['iPhone 15 Pro Max'],timezoneId:'America/Monterrey'});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1');const N=Date;const T=new N('2027-04-12T10:00:00-06:00').getTime();Date=class extends N{constructor(...a){a.length?super(...a):super(T)}static now(){return T}}});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await p.waitForTimeout(1500);
 // chofer

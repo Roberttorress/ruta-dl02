@@ -466,6 +466,11 @@ function rBot() {
   if (!/^prop/.test(v)) {
     ov = { v: 'home' };
     dvBrief();
+    try {
+      dvMood();
+    } catch (e) {
+      console.error(e);
+    }
     box._v = 'home';
     return;
   }

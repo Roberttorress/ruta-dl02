@@ -1,4 +1,4 @@
-const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///tmp/claude-0/-home-claude/9419e443-1d93-5159-8cb6-fedbd7344de5/scratchpad/out/site/index.html';
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U='file:///home/claude/dl02/out/site/index.html';
 const ctx=await b.newContext({...devices['iPhone 15 Pro Max'],deviceScaleFactor:2,offline:true});await ctx.addInitScript(()=>{localStorage.setItem('dl02_ok','1')});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await p.waitForTimeout(1500);
 await p.evaluate(()=>{document.getElementById('dvbub')&&(document.getElementById('dvbub').style.display='none');const D=S.caps.filter(k=>k.demo);view.lon=D.reduce((a,k)=>a+k.lon,0)/D.length;view.lat=D.reduce((a,k)=>a+k.lat,0)/D.length;view.z=14.2;reqDraw();__sheet('min')});await p.waitForTimeout(900);
