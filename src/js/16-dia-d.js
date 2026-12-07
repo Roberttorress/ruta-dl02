@@ -358,7 +358,7 @@ function bindDD() {
     (b) =>
       (b.onclick = () => {
         ddv = b.dataset.ddv;
-        rDD();
+        chipsKeep(rDD);
         panel.scrollTop = 0;
         animIn(panel, 'inF');
       }),
