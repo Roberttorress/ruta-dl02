@@ -144,7 +144,7 @@ let cur = null,
   follow = false,
   fitAll = false,
   _auto = null;
-const dark = () => (!!window.MAE || matchMedia('(prefers-color-scheme:dark)').matches) && !S.prefs.hc;
+const dark = () => matchMedia('(prefers-color-scheme:dark)').matches && !S.prefs.hc;
 let rellenoResultado = (x) => [CAT[x.cat].c, (0.2 + (Math.min(x.mg, 0.2) / 0.2) * 0.32) * (dark() ? 1.15 : 1)],
   secSub = null;
 function draw() {

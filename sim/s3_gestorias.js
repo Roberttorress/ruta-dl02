@@ -55,8 +55,8 @@ const {chromium,rec,mk,shot,asUser,noOverflow}=require('./lib');
   rec(P,'sin errores',!p._errs.length,p._errs.join(' | '))}
  /* H. vista maestra iPad */
  const H='H vista maestra';{const {p}=await mk(b,{iso:'2027-04-20T11:00:00-06:00',dev:'iPad Pro 11 landscape',q:'?maestra',wait:2500});
-  rec(H,'abre directo con ?maestra',await p.evaluate(()=>!!window.MAE));const n0=await p.evaluate(()=>(document.querySelector('#mv .mvtr').textContent.match(/secc\. 1595/g)||[]).length);
+  rec(H,'abre directo con ?maestra',await p.evaluate(()=>!!window.MAE));const n0=await p.evaluate(()=>(document.querySelector('#mv').textContent.match(/Secc\. 1595/g)||[]).length);
   await p.evaluate(()=>{S.caps.push({id:'mv1',k:'Petición',cat:'Agua',t:'Nueva',st:'pend',ts:Date.now(),sec:1595,lon:-100.34,lat:25.71});save(true)});await p.waitForTimeout(500);
-  const n1=await p.evaluate(()=>(document.querySelector('#mv .mvtr').textContent.match(/secc\. 1595/g)||[]).length);rec(H,'se actualiza al llegar una gestoría ('+n0+'→'+n1+')',n1>n0);
+  const n1=await p.evaluate(()=>(document.querySelector('#mv').textContent.match(/Secc\. 1595/g)||[]).length);rec(H,'se actualiza al llegar una gestoría ('+n0+'→'+n1+')',n1>n0);
   await shot(p,'H1_maestra');rec(H,'sin errores',!p._errs.length,p._errs.join(' | '))}
  await b.close()})();
