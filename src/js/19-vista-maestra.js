@@ -10,6 +10,7 @@ function openMaestra() {
     return;
   }
   window.MAE = true;
+  lyCache = null;
   closeModal();
   if (window.__sheet && false) window.__sheet('mid');
   document.body.classList.add('maestra');
@@ -84,6 +85,7 @@ const mvFitL = () => {
 function closeMaestra() {
   removeEventListener('resize', mvFitL);
   window.MAE = false;
+  lyCache = null;
   document.body.classList.remove('maestra');
   clearInterval(mvT);
   try {
@@ -100,30 +102,6 @@ function closeMaestra() {
     render();
   }, 60);
 }
-/* aguja: k = avance contra la meta, 0 a 1 */
-function mvGauge(k) {
-  k = Math.max(0, Math.min(1, k || 0));
-  const cx = 200,
-    cy = 190,
-    R = 158,
-    pt = (a, r) => [cx + (r || R) * Math.cos(a), cy - (r || R) * Math.sin(a)],
-    arc = (a0, a1, c, w) => {
-      const [x0, y0] = pt(a0),
-        [x1, y1] = pt(a1);
-      return '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + R + ' ' + R + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>';
-    },
-    a = Math.PI * (1 - k),
-    col = k >= 0.8 ? '#2bd67b' : k >= 0.5 ? '#ffb020' : '#ff4d4f',
-    [nx, ny] = pt(a, R - 34);
-  return (
-    '<svg class="mvgauge" viewBox="0 0 400 210" aria-hidden="true">' +
-    arc(Math.PI, Math.PI * 0.5, '#3a2430', 26) +
-    arc(Math.PI * 0.5, Math.PI * 0.2, '#3a3424', 26) +
-    arc(Math.PI * 0.2, 0, '#1d3b2f', 26) +
-    (k > 0.003 ? arc(Math.PI, a, col, 26) : '') +
-    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="#e8eef5" stroke-width="6" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="#e8eef5"/></svg>'
-  );
-}
 function mvRender() {
   const m = $('mv');
   if (!m || !window.MAE) return;
@@ -139,190 +117,146 @@ function mvRender() {
     done = DAYS.filter((x) => dd(x).done).length,
     vis = new Set([...DONESEC, ...(window.DONEPART || [])]),
     A = [],
-    al = (l, tt, s, tag) => A.push({ l, t: tt, s, tag });
-  const cell = (v, ok, mid) =>
-    v == null ? '<td><span class="nd">—</span></td>' : '<td><span class="' + (v >= ok ? 'g' : v >= mid ? 'a' : 'r') + '">' + v + '%</span></td>';
-  let chips, right, tick;
+    al = (r, big, txt, sub) => A.push({ r, big, txt, sub });
+  /* renglón de marcador: número enorme y una línea de texto */
+  const row = (n, of, label, sub, c) =>
+    '<div class="sb' + (c ? ' ' + c : '') + '"><div class="sbn">' + n + (of ? '<small>/' + of + '</small>' : '') + '</div><div class="sbl">' + label + (sub ? '<span>' + sub + '</span>' : '') + '</div></div>';
+  let left, zones, tick, tickLbl;
 
   if (!diaD) {
-    /* ---- alertas de campaña ---- */
-    open
-      .filter((c) => c.urg === 'urgente')
-      .sort((a, b) => a.ts - b.ts)
-      .forEach((c) => al('r', 'Urgente sin resolver: ' + esc(c.cat || 'Gestoría'), (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') + esc(gCol(c)), age(c) + ' d'));
-    ZN.forEach((z) => {
+    const urg = open.filter((c) => c.urg === 'urgente').sort((a, b) => a.ts - b.ts);
+    urg.forEach((c) => al(true, age(c) + 'd', esc(c.cat || 'Gestoría') + ' urgente', (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') + esc(gCol(c))));
+    const zr = ZN.map((z) => {
       const plan = z.secs.filter((s) => DAYS.some((x) => x.fecha < t && x.secs.includes(s))),
+        v = z.secs.filter((s) => vis.has(s)).length,
         late = plan.filter((s) => !vis.has(s)).length;
-      if (late) al(late >= 5 ? 'r' : 'a', 'Zona ' + (z.i + 1) + ' atrasada', late + (late > 1 ? ' secciones que ya tocaban, sin recorrer' : ' sección que ya tocaba, sin recorrer'), 'plan');
+      if (late) al(late >= 5, late, 'Zona ' + (z.i + 1) + ': ' + (late > 1 ? 'secciones atrasadas' : 'sección atrasada'), 'Ya tocaba recorrerlas');
+      return { z, v, t: z.secs.length, plan: plan.length, late };
     });
     const sinMarcar = DAYS.filter((x) => x.fecha < t && !dd(x).done).length;
-    if (sinMarcar) al('a', sinMarcar + (sinMarcar > 1 ? ' recorridos pasados sin marcar' : ' recorrido pasado sin marcar'), 'Agenda · márcalos como hechos o reprográmalos', '');
+    if (sinMarcar) al(false, sinMarcar, sinMarcar > 1 ? 'recorridos pasados sin marcar' : 'recorrido pasado sin marcar', 'Márcalos como hechos o reprográmalos');
     if (can('gastos') && typeof fzAlerts === 'function')
       try {
-        fzAlerts().forEach((x) => al(x.l === 'r' ? 'r' : 'a', esc(x.t), 'Fiscalización', ''));
+        fzAlerts().forEach((x) => {
+          const mm = String(x.t).match(/^(\d+)\s+(.*)$/);
+          al(x.l === 'r', mm ? mm[1] : '!', esc(mm ? mm[2] : x.t), 'Fiscalización');
+        });
       } catch (e) {}
     if (can('estructura'))
       try {
         const ot = orgTot(),
           f = ot.sec[1] - ot.sec[0];
-        if (f) al('a', f + (f > 1 ? ' secciones sin coordinador seccional' : ' sección sin coordinador seccional'), 'Estructura · ' + ot.sec[0] + ' de ' + ot.sec[1] + ' cubiertas', '');
+        if (f) al(false, f, f > 1 ? 'secciones sin seccional' : 'sección sin seccional', 'Estructura');
       } catch (e) {}
     open
       .filter((c) => c.urg !== 'urgente' && age(c) >= 10)
       .sort((a, b) => a.ts - b.ts)
       .slice(0, 4)
-      .forEach((c) => al('a', esc(c.cat || 'Gestoría') + ' abierta hace ' + age(c) + ' días', (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') + esc(gCol(c)), age(c) + ' d'));
-    /* ---- columna derecha ---- */
+      .forEach((c) => al(false, age(c) + 'd', esc(c.cat || 'Gestoría') + ' sin resolver', (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') + esc(gCol(c))));
     const V = vVotos(),
-      T0 = '2027-04-05',
-      pace = Math.max(0.05, Math.min(1, (Date.parse(t) - Date.parse(T0)) / (Date.parse('2027-06-02') - Date.parse(T0)))),
-      falta = Math.max(0, V.meta - V.fav),
-      RT = S.tally.filter((x) => !x.test && x.r === 'fav');
-    const rows = ZN.map((z) => {
-      const plan = z.secs.filter((s) => DAYS.some((x) => x.fecha < t && x.secs.includes(s))),
-        zp = P.filter((c) => z.secs.includes(+c.sec)),
-        meta = z.secs.reduce((a, s) => a + (SB[s].delta || 0), 0),
-        fav = RT.filter((x) => z.secs.includes(x.sec)).length,
-        sec = z.secs.filter((s) => S.org.p['s' + s] && S.org.p['s' + s].n).length;
-      return (
-        '<tr><th>Zona ' +
-        (z.i + 1) +
-        '</th>' +
-        cell(plan.length ? vPc(plan.filter((s) => vis.has(s)).length, plan.length) : null, 90, 70) +
-        cell(zp.length ? vPc(zp.filter((c) => c.st === 'res').length, zp.length) : null, 60, 35) +
-        cell(vPc(sec, z.secs.length), 80, 50) +
-        cell(meta ? Math.round((100 * fav) / meta / pace) : null, 90, 70) +
-        '</tr>'
-      );
-    }).join('');
-    const days = [];
-    for (let i = 13; i >= 0; i--) {
-      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
-      days.push({ k: x.toDateString(), n: 0, r: 0, l: x.getDate() });
-    }
-    P.forEach((c) => {
-      const x = days.find((y) => y.k === new Date(c.ts).toDateString());
-      if (x) {
-        x.n++;
-        if (c.st === 'res') x.r++;
-      }
-    });
-    const tm = Math.max(1, ...days.map((x) => x.n));
-    const spark =
-      '<svg class="mvspark" viewBox="0 0 400 96" preserveAspectRatio="none">' +
-      days
-        .map(
-          (x, i) =>
-            '<rect x="' + (i * 28.5 + 2) + '" y="' + (84 - (76 * x.n) / tm).toFixed(1) + '" width="22" height="' + ((76 * x.n) / tm).toFixed(1) + '" rx="3" fill="#ff4d4f" opacity=".75"/>' +
-            '<rect x="' + (i * 28.5 + 2) + '" y="' + (84 - (76 * x.r) / tm).toFixed(1) + '" width="22" height="' + ((76 * x.r) / tm).toFixed(1) + '" rx="3" fill="#2bd67b"/>',
-        )
-        .join('') +
-      '</svg><div class="mvsx">' +
-      days.map((x) => '<span>' + x.l + '</span>').join('') +
-      '</div><div class="mvleg"><span><i style="background:#ff4d4f"></i>Nuevas</span><span><i style="background:#2bd67b"></i>Ya resueltas</span></div>';
-    right =
-      '<section class="mvc"><h3>Votos a favor contra la meta</h3>' +
-      mvGauge(V.meta ? V.fav / V.meta : 0) +
-      '<div class="mvgv"><b>' +
-      vPc(V.fav, V.meta) +
-      '%</b><span>' +
-      fmt(V.fav) +
-      ' de ' +
-      fmt(V.meta) +
-      (nD > 3 && falta ? ' · hacen falta ' + fmt(Math.ceil(falta / (nD - 3))) + ' por día' : '') +
-      '</span></div></section>' +
-      '<section class="mvc"><h3>Salud por zona</h3><table class="mvtab"><thead><tr><th></th><th>Recorridos<br>vs plan</th><th>Gestorías<br>resueltas</th><th>Con<br>seccional</th><th>Votos vs<br>lo esperado</th></tr></thead><tbody>' +
-      rows +
-      '</tbody></table></section>' +
-      '<section class="mvc"><h3>Gestorías nuevas y resueltas · 14 días</h3>' +
-      spark +
-      '</section>';
-    chips = '<span class="g">● ' + done + '/' + DAYS.length + ' recorridos</span>';
+      falta = Math.max(0, V.meta - V.fav);
+    left =
+      row(urg.length, '', urg.length === 1 ? 'urgente sin resolver' : 'urgentes sin resolver', '', urg.length ? 'rojo' : '') +
+      row(open.length, '', 'gestorías abiertas', P.length - open.length + ' resueltas') +
+      row(done, DAYS.length, 'recorridos', DONESEC.size + ' de ' + SECS.length + ' secciones') +
+      row(fmt(V.fav), '', 'a favor en las puertas', 'Meta ' + fmt(V.meta) + (nD > 3 && falta ? ' · ' + fmt(Math.ceil(falta / (nD - 3))) + ' por día' : ''), 'verde');
+    zones = zr
+      .map(
+        (o) =>
+          '<div class="zn"><b>Zona ' +
+          (o.z.i + 1) +
+          '</b><span class="znn">' +
+          vPc(o.v, o.t) +
+          '%</span><span class="znd">' +
+          o.v +
+          ' de ' +
+          o.t +
+          (o.late ? ' · <em>' + o.late + (o.late > 1 ? ' atrasadas' : ' atrasada') + '</em>' : '') +
+          '</span><i class="znb"><i style="width:' +
+          vPc(o.v, o.t) +
+          '%"></i><u style="left:' +
+          vPc(o.plan, o.t) +
+          '%"></u></i></div>',
+      )
+      .join('');
+    tickLbl = 'Últimas gestorías';
     tick = P.slice()
       .sort((a, b) => b.ts - a.ts)
       .slice(0, 10)
-      .map(
-        (c) =>
-          '<b>' + esc(c.cat || 'Gestoría') + '</b> ' + (c.sec ? 'secc. ' + pad(c.sec) : '') + ' · <span style="color:' + ETC[etOf(c)] + '">' + (typeof ETN !== 'undefined' ? ETN[etOf(c)] : STN[c.st]).toLowerCase() + '</span>',
-      );
+      .map((c) => '<b>' + esc(c.cat || 'Gestoría') + '</b> ' + (c.sec ? 'secc. ' + pad(c.sec) + ' ' : '') + (typeof ETN !== 'undefined' ? ETN[etOf(c)] : STN[c.st]).toLowerCase());
   } else {
-    /* ---- Día D ---- */
     const r = ddTot(),
-      hr = d.getHours() * 60 + d.getMinutes();
-    const inc = [];
+      hr = d.getHours() * 60 + d.getMinutes(),
+      inc = [];
     CASL.forEach((c) =>
       (cg(c.id).inc || []).forEach((i) => {
         if (!i.r) inc.push({ c, i });
       }),
     );
-    inc
-      .filter((o) => o.i.g === 'g')
-      .forEach((o) => al('r', 'Casilla ' + esc(o.c.id) + ': ' + esc(INCN[o.i.tp] || 'incidencia'), esc(o.i.tx || 'Incidencia grave'), 'grave'));
-    if (hr >= 510 && r.inst < r.cas) al(hr >= 570 ? 'r' : 'a', r.cas - r.inst + ' casillas sin reporte de instalación', 'Llama a sus representantes', '');
-    if (r.err) al('a', r.err + (r.err > 1 ? ' actas con números que no cuadran' : ' acta con números que no cuadran'), 'Revisar con el representante', '');
-    if (r.rep < r.cas) al('a', r.cas - r.rep + ' casillas sin representante', 'Defensa del voto', '');
-    inc
-      .filter((o) => o.i.g !== 'g')
-      .forEach((o) => al('a', 'Casilla ' + esc(o.c.id) + ': ' + esc(INCN[o.i.tp] || 'incidencia'), esc(o.i.tx || ''), ''));
-    const rows = ZN.map((z) => {
+    inc.filter((o) => o.i.g === 'g').forEach((o) => al(true, '!', 'Casilla ' + esc(o.c.id), esc(INCN[o.i.tp] || 'Incidencia grave')));
+    if (hr >= 510 && r.inst < r.cas) al(hr >= 570, r.cas - r.inst, 'casillas sin instalar', 'Llama a sus representantes');
+    if (r.err) al(false, r.err, r.err > 1 ? 'actas que no cuadran' : 'acta que no cuadra', 'Revisar con el representante');
+    if (r.rep < r.cas) al(false, r.cas - r.rep, 'casillas sin representante', 'Defensa del voto');
+    inc.filter((o) => o.i.g !== 'g').forEach((o) => al(false, '·', 'Casilla ' + esc(o.c.id), esc(INCN[o.i.tp] || 'Incidencia')));
+    const meta = vMeta(),
+      est = r.act >= Math.ceil(r.cas * 0.1) && r.lnA ? Math.round((r.b.d * r.lnT) / r.lnA) : null;
+    left =
+      row(fmt(r.b.d || 0), '', 'votos de David', r.act + ' de ' + r.cas + ' actas', 'verde') +
+      row(est != null ? fmt(est) : '—', '', 'estimado al cierre', 'Meta ' + fmt(meta) + (est != null ? ' · ' + Math.round((100 * est) / meta) + '%' : ''), est != null ? (est >= meta ? 'verde' : 'rojo') : '') +
+      row(r.inc, '', 'incidencias abiertas', r.incG ? r.incG + ' graves' : 'ninguna grave', r.incG ? 'rojo' : '') +
+      row(r.inst, r.cas, 'casillas instaladas', r.rep + ' con representante');
+    zones = ZN.map((z) => {
       const zr = ddTot(CASL.filter((c) => z.secs.includes(c.s))),
-        est = zr.act >= Math.ceil(zr.cas * 0.1) && zr.lnA ? (zr.b.d * zr.lnT) / zr.lnA : null,
-        meta = vMeta(z.secs);
+        zm = vMeta(z.secs),
+        ze = zr.act >= Math.ceil(zr.cas * 0.1) && zr.lnA ? (zr.b.d * zr.lnT) / zr.lnA : null;
       return (
-        '<tr><th>Zona ' +
+        '<div class="zn"><b>Zona ' +
         (z.i + 1) +
-        '</th>' +
-        cell(vPc(zr.inst, zr.cas), 95, 80) +
-        cell(vPc(zr.rep, zr.cas), 90, 70) +
-        cell(vPc(zr.act, zr.cas), 90, 50) +
-        cell(est != null && meta ? Math.round((100 * est) / meta) : null, 100, 85) +
-        '</tr>'
+        '</b><span class="znn">' +
+        (zr.act ? fmt(zr.b.d) : '—') +
+        '</span><span class="znd">' +
+        zr.act +
+        ' de ' +
+        zr.cas +
+        ' actas' +
+        (ze != null ? ' · ' + (ze >= zm ? '' : '<em>') + Math.round((100 * ze) / zm) + '% de la meta' + (ze >= zm ? '' : '</em>') : '') +
+        '</span><i class="znb"><i style="width:' +
+        vPc(zr.act, zr.cas) +
+        '%"></i></i></div>'
       );
     }).join('');
-    right =
-      '<section class="mvc"><h3>Votos contra la meta</h3>' +
-      (r.act ? vTermo(r, vMeta()) : '<div class="mut">Las actas empiezan a llegar al cierre de casillas.</div>') +
-      '</section><section class="mvc"><h3>Salud por zona</h3><table class="mvtab"><thead><tr><th></th><th>Instaladas</th><th>Con<br>representante</th><th>Actas</th><th>Votos vs<br>meta</th></tr></thead><tbody>' +
-      rows +
-      '</tbody></table></section>';
-    chips = '<span class="g">● ' + r.act + '/' + r.cas + ' actas</span>';
-    tick = inc.slice(0, 10).map((o) => '<b>Casilla ' + esc(o.c.id) + '</b> · ' + esc(INCN[o.i.tp] || '') + (o.i.tx ? ' · ' + esc(o.i.tx) : ''));
+    tickLbl = 'Incidencias';
+    tick = inc.slice(0, 10).map((o) => '<b>Casilla ' + esc(o.c.id) + '</b> ' + esc(INCN[o.i.tp] || ''));
   }
-  A.sort((a, b) => (a.l === b.l ? 0 : a.l === 'r' ? -1 : 1));
-  const nr = A.filter((x) => x.l === 'r').length,
-    na = A.length - nr,
-    MAXA = 9;
-  const alerts = A.length
-    ? A.slice(0, MAXA)
-        .map((x) => '<div class="mval ' + x.l + '"><div><b>' + x.t + '</b><span>' + (x.s || '') + '</span></div>' + (x.tag ? '<em>' + x.tag + '</em>' : '') + '</div>')
-        .join('') + (A.length > MAXA ? '<div class="mvmas">y ' + (A.length - MAXA) + ' más</div>' : '')
-    : '<div class="mval ok"><div><b>Todo en orden</b><span>No hay nada urgente por atender</span></div></div>';
-  chips =
-    (nr ? '<span class="r">● ' + nr + (nr > 1 ? ' alertas rojas' : ' alerta roja') + '</span>' : '') +
-    (na ? '<span class="a">● ' + na + ' por vigilar</span>' : '') +
-    (A.length ? '' : '<span class="g">● Todo en orden</span>') +
-    chips;
-  const tk = tick.length ? tick.join('<i>·</i>') : 'Sin movimientos recientes';
+  A.sort((a, b) => (a.r === b.r ? 0 : a.r ? -1 : 1));
+  const MAXA = innerHeight < 900 ? 4 : 5,
+    pend = A.length
+      ? A.slice(0, MAXA)
+          .map((x) => '<div class="pd' + (x.r ? ' rojo' : '') + '"><b>' + x.big + '</b><div>' + x.txt + '<span>' + (x.sub || '') + '</span></div></div>')
+          .join('') + (A.length > MAXA ? '<div class="pdm">y ' + (A.length - MAXA) + ' más</div>' : '')
+      : '<div class="pd"><b>0</b><div>Nada pendiente<span>Todo al corriente</span></div></div>';
+  const tk = tick.length ? tick.join('<i>/</i>') : 'Sin movimientos';
   m.innerHTML =
-    '<header class="mvhd"><div class="mvt">Centro de mando <span>· Distrito 02</span></div><div class="mvst">' +
-    chips +
-    '</div><div class="mvnow"><span class="mvclock">' +
+    '<header class="mvhd"><div class="mvt"><b>Distrito 02</b><span>David de la Peña</span></div><div class="mvclock">' +
     d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }) +
-    '</span><span class="mvdate">' +
-    d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) +
-    ' · ' +
-    (nD > 0 ? nD + (nD === 1 ? ' día' : ' días') + ' al Día D' : nD === 0 ? 'Día D' : 'elección concluida') +
-    '</span></div><button class="mvx" id="mvx" aria-label="Salir">✕</button></header>' +
-    '<div class="mvmap"><div class="mvleg mvmapleg">' +
+    '</div><div class="mvdd">' +
+    (nD > 0 ? '<b>' + nD + '</b><span>' + (nD === 1 ? 'día para el Día D' : 'días para el Día D') + '</span>' : nD === 0 ? '<b>Hoy</b><span>Día D</span>' : '<span>Elección concluida</span>') +
+    '</div><button class="mvx" id="mvx" aria-label="Salir">✕</button></header>' +
+    '<div class="mvmap"><div class="mvmapleg">' +
     (diaD
-      ? '<span><i style="background:#d93025"></i>Casilla con incidencia</span><span><i style="background:#1a9d2b"></i>Todas instaladas</span><span><i style="background:#f29900"></i>Faltan por instalar</span><span class="sep"></span><span>Fondo: ganador 2024 por sección</span>'
-      : '<span><i style="background:#1a9d2b"></i>Recorrida</span><span><i style="background:#d93025"></i>Atrasada</span><span><i style="background:#f29900"></i>En curso</span><span><i style="background:#8a94a6"></i>Por recorrer</span><span class="sep"></span><span><i style="background:#d93025;border-radius:50%"></i>Gestoría pendiente</span><span><i style="background:#f29900;border-radius:50%"></i>En proceso</span><span><i style="background:#1a9d2b;border-radius:50%"></i>Resuelta</span>') +
-    '</div></div>' +
-    '<div class="mvbody"><div class="mvcol mvleft"><h3>Atender ahora</h3>' +
-    alerts +
-    '</div><div class="mvcol mvright">' +
-    right +
-    '</div><div class="mvtick"><span class="mvtl">EN VIVO</span><div class="mvtw"><div class="mvtr"><span>' +
+      ? '<span><i style="background:#e3262f"></i>Con incidencia</span><span><i style="background:#1a9d2b"></i>Instaladas</span><span><i style="background:#f29900"></i>Faltan por instalar</span>'
+      : '<span><i style="background:#00a651"></i>Recorrida</span><span><i style="background:#e3262f"></i>Atrasada</span><span><i class="dot" style="background:#f2f2f2"></i>Gestoría abierta</span><span><i class="dot" style="background:#e3262f"></i>Urgente</span><span><i class="dot" style="background:#5a5a5a"></i>Resuelta</span>') +
+    '</div></div><div class="mvbody"><div class="mvleft">' +
+    left +
+    '</div><div class="mvright"><h3>' +
+    (diaD ? 'Votos de David por zona' : 'Secciones recorridas por zona') +
+    '</h3>' +
+    zones +
+    '<h3 class="mvh2">Pendiente</h3>' +
+    pend +
+    '</div><div class="mvtick"><span class="mvtl">' +
+    tickLbl +
+    '</span><div class="mvtw"><div class="mvtr"><span>' +
     tk +
     '</span><span aria-hidden="true">' +
     tk +

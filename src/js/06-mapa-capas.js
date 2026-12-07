@@ -257,7 +257,10 @@ function lyData() {
     m[s] = [c, a, sub];
     cnt[g] = (cnt[g] || 0) + 1;
   };
+  const add0 = add;
   if (k === 'av') {
+    const MC = { hecha: ['#00a651', 0.42], atras: ['#e3262f', 0.42], parc: ['#00a651', 0.2], pend: ['#ffffff', 0.04], fuera: ['#ffffff', 0.02] },
+      add = window.MAE ? (s, c, a, g, sub) => add0(s, MC[g] ? MC[g][0] : c, MC[g] ? MC[g][1] : a, g, sub) : add0;
     const t = todayIso(),
       by = {};
     DAYS.forEach((d) => d.secs.forEach((s) => (by[s] = by[s] || []).push(d)));
@@ -686,6 +689,10 @@ function drawCallouts() {
           R = Math.round(15 * big);
         ctx.font = '700 ' + Math.round(13 * big) + 'px system-ui';
         L.forEach((o) => {
+          if (mae) {
+            dots.push(o);
+            return;
+          }
           const k = o.k,
             t1 = (k.cat || 'Gestoría') + (k.urg === 'urgente' && k.st !== 'res' ? ' · Urgente' : '');
           ctx.font = '700 ' + Math.round(13 * big) + 'px system-ui';
@@ -712,7 +719,7 @@ function drawCallouts() {
           labeled.push({ o, x, y, w, t1, t2raw });
         });
         dots.forEach((o) => {
-          const c = stcK(o.k);
+          const c = mae ? (o.k.st === 'res' ? '#5a5a5a' : o.k.urg === 'urgente' ? '#e3262f' : '#f2f2f2') : stcK(o.k);
           ctx.beginPath();
           ctx.arc(o.q[0], o.q[1], 7 * big, 0, 7);
           ctx.fillStyle = c;
