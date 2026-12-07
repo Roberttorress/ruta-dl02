@@ -415,3 +415,79 @@ function visual(t) {
   else if (t === 'dd') vDD();
   vVacios();
 }
+
+/* ---------- escuelas: las que son sede de casilla, tomadas del listado del INE ---------- */
+let ESCU = null;
+function escuelas() {
+  if (ESCU) return ESCU;
+  const re = /escuela|jard[ií]n de ni|primaria|secundaria|preparatoria|colegio|instituto|kinder|cendi|centro de desarrollo infantil|centro de atenci[oó]n m[uú]ltiple|universidad|facultad|preescolar|bachiller|cbtis|conalep|cecati/i;
+  const L = [];
+  CASI.forEach((g) => {
+    if (!g.lg || !re.test(g.lg) || g.lon == null) return;
+    const n = g.lg.replace(/\s+turno\s+\w+$/i, '').trim();
+    const k = L.find((e) => e.n.toLowerCase() === n.toLowerCase() || Math.hypot((e.lon - g.lon) * 100000, (e.lat - g.lat) * 111000) < 40);
+    if (k) {
+      k.cas += g.cs.length;
+      if (!k.secs.includes(g.s)) k.secs.push(g.s);
+    } else L.push({ n, lon: g.lon, lat: g.lat, cas: g.cs.length, secs: [g.s] });
+  });
+  return (ESCU = L);
+}
+const escCorto = (n) =>
+  n
+    .replace(/^Escuela Primaria\s+/i, 'Prim. ')
+    .replace(/^Escuela Secundaria( T[ée]cnica)?\s+/i, 'Sec. ')
+    .replace(/^Jard[ií]n de Ni[ñn]os\s+/i, 'J. de N. ')
+    .replace(/^Escuela\s+/i, 'Esc. ');
+function drawEscuelas() {
+  if (!S.prefs.escL || window.MAE) return;
+  const L = escuelas(),
+    lab = view.z >= 16,
+    off = casVisible() ? 13 : 0;
+  ctx.save();
+  L.forEach((e) => {
+    const q = proj(e.lon, e.lat),
+      x = q[0] - off,
+      y = q[1] - off;
+    if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
+    ctx.beginPath();
+    ctx.roundRect(x - 10, y - 10, 20, 20, 6);
+    ctx.fillStyle = '#6a3fb5';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    /* libro abierto */
+    ctx.beginPath();
+    ctx.moveTo(x, y - 4);
+    ctx.lineTo(x, y + 5);
+    ctx.moveTo(x, y - 4);
+    ctx.quadraticCurveTo(x - 3, y - 6, x - 6, y - 5);
+    ctx.lineTo(x - 6, y + 4);
+    ctx.quadraticCurveTo(x - 3, y + 3, x, y + 5);
+    ctx.moveTo(x, y - 4);
+    ctx.quadraticCurveTo(x + 3, y - 6, x + 6, y - 5);
+    ctx.lineTo(x + 6, y + 4);
+    ctx.quadraticCurveTo(x + 3, y + 3, x, y + 5);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    if (lab) {
+      const t = escCorto(e.n),
+        s2 = e.cas + ' casilla' + (e.cas > 1 ? 's' : '');
+      ctx.font = '600 12px system-ui,sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(255,255,255,.95)';
+      ctx.strokeText(t, x + 14, y - 5);
+      ctx.fillStyle = '#3b1f6e';
+      ctx.fillText(t, x + 14, y - 5);
+      ctx.font = '11px system-ui,sans-serif';
+      ctx.strokeText(s2, x + 14, y + 9);
+      ctx.fillStyle = '#5f6368';
+      ctx.fillText(s2, x + 14, y + 9);
+    }
+  });
+  ctx.restore();
+}

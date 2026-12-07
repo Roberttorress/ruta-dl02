@@ -327,6 +327,7 @@ function draw() {
   if (drawTop) drawTop();
   drawCalor();
   drawCasillas();
+  drawEscuelas();
   drawPuntosExtra();
   drawCallouts();
   if (!window.MAE && view.z >= 14)

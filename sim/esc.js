@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const {mk,asUser}=require('./lib.js');
+(async()=>{const b=await chromium.launch();const {p}=await mk(b,{iso:'2027-04-20T10:00:00-06:00',dev:'iPhone 15 Pro Max'});await asUser(p,'c1','David de la Peña');const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.waitForTimeout(800);
+console.log(await p.evaluate(()=>{const L=escuelas();return L.length+' escuelas, '+L.reduce((a,e)=>a+e.cas,0)+' casillas; ej: '+L.slice(0,3).map(e=>e.n+' ('+e.cas+')').join(' | ')}));
+await p.evaluate(()=>{document.querySelectorAll('.dvbub,#dvbub').forEach(e=>e.remove());__sheet&&__sheet('min');S.prefs.escL=true;S.prefs.layer='res';lyApply();fitAll=true;fitBounds(OUTER,.05);reqDraw()});await p.waitForTimeout(900);
+await p.screenshot({path:'esc1.png'});
+await p.evaluate(()=>{const e=escuelas()[5];view.lon=e.lon;view.lat=e.lat;view.z=16.6;reqDraw()});await p.waitForTimeout(900);
+await p.screenshot({path:'esc2.png'});
+await p.evaluate(()=>lyMenu());await p.waitForTimeout(400);await p.screenshot({path:'esc3.png'});
+console.log('errores',errs);await b.close();})();
