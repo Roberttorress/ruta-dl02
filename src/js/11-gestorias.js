@@ -1276,7 +1276,9 @@ function openPet(c) {
       '<div id="sg" data-id="' +
       c.id +
       '" class="sg2v">' +
-      '<div class="sghd"><div class="sgic" style="background:' +
+      '<div class="sghd"><div class="sgic vsgic" style="background:' +
+      catC(c.cat) +
+      ';--e:' +
       ETC[e] +
       '">' +
       svgIc(CATI[c.cat] || 'pin') +

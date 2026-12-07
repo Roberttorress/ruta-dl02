@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const {mk,asUser}=require('./lib.js');
+(async()=>{const b=await chromium.launch();const errs=[];
+const {p}=await mk(b,{iso:'2027-06-06T19:30:00-06:00'});p.on('pageerror',e=>errs.push(e.message));await asUser(p,'c2','Héctor Del Real');
+await p.evaluate(()=>{CASL.slice(0,130).forEach((c,i)=>{const x=cset(c.id);x.np='Rep '+i;x.i='07:50';x.rp=true;x.a={PAN:40+i%30,PRI:45+i%20,PRD:6,CF:9,MOR:62+i%25,PVEM:8,PT:6,CO:4,MC:30,NR:0,NU:7};x.tv=280;x.cl='18:05'});save(true);tab='dd';ddv='tab';render();__sheet('max')});
+await p.waitForTimeout(700);
+await p.evaluate(()=>{const e=panel.querySelector('.vtermo');e&&e.scrollIntoView({block:'start'});panel.scrollTop-=60});await p.waitForTimeout(400);await p.screenshot({path:'t1.png'});
+await p.evaluate(()=>{ddv='res';render();});await p.waitForTimeout(500);
+await p.evaluate(()=>{const e=panel.querySelectorAll('.vtermo')[1];e&&e.scrollIntoView({block:'start'});panel.scrollTop-=80});await p.waitForTimeout(400);await p.screenshot({path:'t2.png'});
+console.log(await p.evaluate(()=>panel.querySelectorAll('.vtermo').length+' termómetros'));
+const r2=await mk(b,{iso:'2027-04-20T10:00:00-06:00'});const q=r2.p;q.on('pageerror',e=>errs.push(e.message));await asUser(q,'c1','David de la Peña');
+await q.evaluate(()=>{tab='cap';render();__sheet('max')});await q.waitForTimeout(700);await q.screenshot({path:'t3.png'});
+await q.evaluate(()=>{__sheet('min');tab='hoy';render();const k=S.caps.filter(c=>c.k==='Petición'&&c.lon);const c=k[3];view.lon=c.lon;view.lat=c.lat;view.z=15.3;reqDraw()});await q.waitForTimeout(900);await q.screenshot({path:'t4.png'});
+console.log('errores',errs);await b.close();})();

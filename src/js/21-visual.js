@@ -216,10 +216,13 @@ function vCap() {
       '<div class="vth">Abiertas por tipo</div>' +
       L.map(
         ([k, n]) =>
-          '<button class="vt" data-cat="' +
+          '<button class="vt" style="--c:' +
+          catC(k) +
+          '" data-cat="' +
           esc(k) +
-          '"><span>' +
+          '"><span><i class="vtic">' +
           svgIc(CATI[k] || 'pin') +
+          '</i>' +
           esc(k) +
           '</span><div class="bar"><i style="width:' +
           Math.max(6, Math.round((100 * n) / mx)) +
@@ -246,7 +249,8 @@ function vCap() {
     if (ic) {
       const chip = document.createElement('span');
       chip.className = 'vchip';
-      chip.style.setProperty('--c', ETC[e]);
+      chip.style.setProperty('--c', catC(c.cat));
+      chip.style.setProperty('--e', ETC[e]);
       ic.replaceWith(chip);
       chip.appendChild(ic);
     }
@@ -490,4 +494,44 @@ function drawEscuelas() {
     }
   });
   ctx.restore();
+}
+
+/* ---------- color propio por tipo de gestoría (el estado va aparte, como punto) ---------- */
+const CATC = {
+  Alumbrado: '#e0a000',
+  Agua: '#1e88e5',
+  Drenaje: '#6d4c41',
+  Pavimento: '#78909c',
+  Basura: '#7cb342',
+  Seguridad: '#283593',
+  Salud: '#e91e63',
+  Empleo: '#00897b',
+  Apoyo: '#8e24aa',
+  Regularización: '#f57c00',
+  Parques: '#2e7d32',
+  Otro: '#9e9e9e',
+};
+const catC = (k) => CATC[k] || '#9e9e9e';
+
+/* ---------- termómetro de votos del Día D (actas capturadas contra la meta) ---------- */
+const vMeta = (secs) => (secs || Object.keys(SB)).reduce((a, s) => a + ((SB[s] && SB[s].meta) || 0), 0);
+function vTermo(r, meta, sm) {
+  const cap = r.b.d || 0,
+    est = r.act >= Math.ceil(r.cas * 0.1) && r.lnA ? Math.round((cap * r.lnT) / r.lnA) : null,
+    top = Math.max(meta * 1.15, est || 0, cap) || 1,
+    pc = (v) => Math.min(100, (100 * v) / top).toFixed(1),
+    k = est == null ? null : est / meta,
+    cl = k == null ? '' : k >= 1 ? ' ok' : k >= 0.85 ? ' ojo' : ' mal';
+  return (
+    '<div class="vtermo' + (sm ? ' sm' : '') + cl + '">' +
+    '<div class="vtt"><b>' + fmt(cap) + '</b><span>votos de David en ' + r.act + ' de ' + r.cas + ' actas</span></div>' +
+    '<div class="vtb"><i class="vcap" style="width:' + pc(cap) + '%"></i>' +
+    (est != null ? '<i class="vest" style="width:' + pc(est) + '%"></i>' : '') +
+    '<u style="left:' + pc(meta) + '%"><em>Meta ' + fmt(meta) + '</em></u></div>' +
+    '<div class="vtl">' +
+    (est != null
+      ? (r.act === r.cas ? 'Todas las actas · <b>' : '≈ <b>' + fmt(est) + '</b> estimado al cierre · <b>') + Math.round(100 * k) + '%</b> de la meta' + (k >= 1 ? ' ✅' : '')
+      : 'El estimado aparece con 10% de actas') +
+    '</div></div>'
+  );
 }

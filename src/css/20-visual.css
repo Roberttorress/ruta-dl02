@@ -167,22 +167,33 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.vt span svg {
-  width: 16px;
-  height: 16px;
+.vt .vtic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--c);
   flex: none;
+}
+.vt .vtic svg {
+  width: 14px;
+  height: 14px;
+  stroke: #fff;
 }
 .vt .bar {
   margin: 0;
 }
 .vt .bar i {
-  background: #d93025;
+  background: var(--c);
 }
 .vt b {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .vchip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -326,5 +337,130 @@
   .dvmood,
   #toast .tok {
     animation: none;
+  }
+}
+
+/* estado de la gestoría: punto en la esquina del ícono de tipo */
+.vchip::after,
+#sg .vsgic::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--e);
+  border: 2px solid var(--card, #fff);
+}
+#sg .vsgic {
+  position: relative;
+}
+#sg .vsgic::after {
+  width: 14px;
+  height: 14px;
+  right: -1px;
+  bottom: -1px;
+}
+
+/* termómetro de votos del Día D */
+.vtermo {
+  margin: 10px 0 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line);
+  --t: #00923f;
+}
+.vtermo.ojo {
+  --t: #c98a00;
+}
+.vtermo.mal {
+  --t: #c62828;
+}
+.vtt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vtt b {
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--t);
+  font-variant-numeric: tabular-nums;
+}
+.vtt span {
+  font-size: 13px;
+  color: var(--mut);
+}
+.vtb {
+  position: relative;
+  height: 22px;
+  margin: 26px 0 8px;
+  border-radius: 11px;
+  background: var(--line);
+}
+.vtb i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 11px;
+  transition: width 0.6s ease;
+}
+.vtb .vest {
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--t) 38%, transparent) 0 6px, color-mix(in srgb, var(--t) 22%, transparent) 6px 12px);
+}
+.vtb .vcap {
+  background: var(--t);
+  z-index: 1;
+}
+.vtb u {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--fg);
+  border-radius: 2px;
+  z-index: 2;
+  text-decoration: none;
+}
+.vtb u em {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 3px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.vtl {
+  font-size: 13px;
+  color: var(--mut);
+}
+.vtl b {
+  color: var(--t);
+}
+.vtermo.sm {
+  margin: 8px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.vtermo.sm .vtt b {
+  font-size: 22px;
+}
+.vtermo.sm .vtb {
+  height: 14px;
+  margin-top: 22px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vtb i {
+    transition: none;
   }
 }

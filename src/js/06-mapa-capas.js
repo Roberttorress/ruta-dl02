@@ -757,7 +757,7 @@ function drawCallouts() {
             cy = y + H1 / 2;
           ctx.beginPath();
           ctx.arc(cx, cy, R, 0, 7);
-          ctx.fillStyle = c;
+          ctx.fillStyle = catC(k.cat);
           ctx.fill();
           const sc = (R * 1.15) / 24;
           ctx.save();
@@ -769,6 +769,14 @@ function drawCallouts() {
           ctx.lineJoin = 'round';
           icP(CATI[k.cat] || 'pin').forEach((pp) => ctx.stroke(pp));
           ctx.restore();
+          /* estado: punto en la esquina del ícono */
+          ctx.beginPath();
+          ctx.arc(cx + R * 0.72, cy + R * 0.72, R * 0.38, 0, 7);
+          ctx.fillStyle = c;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = dk ? '#2c2c2e' : '#fff';
+          ctx.stroke();
           const tx = x + R * 2 + 16,
             tw = w - (R * 2 + 24);
           ctx.textAlign = 'left';
