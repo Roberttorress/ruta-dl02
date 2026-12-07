@@ -22,7 +22,7 @@ S.casfix = S.casfix || {};
 const casKey = (g) => g.s + '|' + g.cs[0];
 const casPos = (g) => S.casfix[casKey(g)] || { lon: g.lon, lat: g.lat };
 let casHits = [];
-const casVisible = () => !window.MAE && (S.prefs.casL || (tab === 'dd' && view.z >= 13) || view.z >= 15.5);
+const casVisible = () => (window.MAE ? todayIso() >= DIAD : S.prefs.casL || (tab === 'dd' && view.z >= 13) || view.z >= 15.5);
 function casState(g) {
   const X = g.cs.map((c) => cg(g.s + '-' + c));
   if (X.some((x) => (x.inc || []).some((i) => !i.r))) return '#d93025';
@@ -242,7 +242,7 @@ const lyOk = (k) => {
   return !!l && l[3]();
 };
 const LY = () => {
-  if (window.MAE) return 'res';
+  if (window.MAE) return todayIso() >= DIAD ? 'res' : 'av';
   const k = S.prefs.layer || 'res';
   return lyOk(k) ? k : 'res';
 };
@@ -642,6 +642,10 @@ function drawTop() {
 let clHits = [];
 function drawCallouts() {
   clHits = [];
+  if (window.MAE && todayIso() >= DIAD) {
+    gHits = [];
+    return;
+  }
   if (window.MAE || S.prefs.gOff || view.z >= 13.5) {
     /* parte 1 · viene de: casillas y gestorías en el mapa */
     parte1: {

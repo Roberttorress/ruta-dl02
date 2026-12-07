@@ -100,6 +100,30 @@ function closeMaestra() {
     render();
   }, 60);
 }
+/* aguja: k = avance contra la meta, 0 a 1 */
+function mvGauge(k) {
+  k = Math.max(0, Math.min(1, k || 0));
+  const cx = 200,
+    cy = 190,
+    R = 158,
+    pt = (a, r) => [cx + (r || R) * Math.cos(a), cy - (r || R) * Math.sin(a)],
+    arc = (a0, a1, c, w) => {
+      const [x0, y0] = pt(a0),
+        [x1, y1] = pt(a1);
+      return '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + R + ' ' + R + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>';
+    },
+    a = Math.PI * (1 - k),
+    col = k >= 0.8 ? '#2bd67b' : k >= 0.5 ? '#ffb020' : '#ff4d4f',
+    [nx, ny] = pt(a, R - 34);
+  return (
+    '<svg class="mvgauge" viewBox="0 0 400 210" aria-hidden="true">' +
+    arc(Math.PI, Math.PI * 0.5, '#3a2430', 26) +
+    arc(Math.PI * 0.5, Math.PI * 0.2, '#3a3424', 26) +
+    arc(Math.PI * 0.2, 0, '#1d3b2f', 26) +
+    (k > 0.003 ? arc(Math.PI, a, col, 26) : '') +
+    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="#e8eef5" stroke-width="6" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="#e8eef5"/></svg>'
+  );
+}
 function mvRender() {
   const m = $('mv');
   if (!m || !window.MAE) return;
@@ -110,94 +134,71 @@ function mvRender() {
     nD = daysTo(DIAD),
     diaD = t >= DIAD,
     P = S.caps.filter((c) => c.k === 'Petición' && !c.test),
-    pend = P.filter((c) => c.st !== 'res'),
-    nP = P.filter((c) => c.st === 'pend' || !c.st).length,
-    nG = P.filter((c) => c.st === 'gest').length,
-    res = P.filter((c) => c.st === 'res'),
-    urg = pend.filter((c) => c.urg === 'urgente').length,
+    open = P.filter((c) => c.st !== 'res'),
+    age = (c) => Math.floor((Date.now() - c.ts) / 864e5),
     done = DAYS.filter((x) => dd(x).done).length,
-    V = vVotos();
-  let est = 0,
-    estN = 0;
-  try {
-    const ot = orgTot();
-    est = ot.dir[0] + ot.zon[0] + ot.sec[0] + ot.rg[0];
-    estN = ot.dir[1] + ot.zon[1] + ot.sec[1] + ot.rg[1];
-  } catch (e) {}
-  const ev = typeof fzEvents === 'function' ? fzEvents().filter((e) => e.f === t && e.est !== 'cancel') : [];
-  const rel = (ts) => {
-    const s = (Date.now() - ts) / 1000;
-    return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min' : s < 86400 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' d';
-  };
-  /* tarjeta de cifra: con anillo si hay porcentaje */
-  const K = (v, l, sub, p, c) =>
-    '<div class="mvk">' +
-    (p != null ? vRing(p, c || '#00923f', '', '', 64) : '') +
-    '<div><div class="mvv"' +
-    (c && p == null ? ' style="color:' + c + '"' : '') +
-    '>' +
-    v +
-    '</div><div class="mvl">' +
-    l +
-    '</div>' +
-    (sub ? '<div class="mvsub">' + sub + '</div>' : '') +
-    '</div></div>';
-  const card = (h, body, cls) => '<section class="mvc ' + (cls || '') + '"><h3>' + h + '</h3>' + body + '</section>';
-  const bars = (rows, tot) =>
-    rows
-      .map(
-        (r) =>
-          '<div class="mvbar"><span class="mvbn">' +
-          r.l +
-          '</span><span class="mvbt"><i style="width:' +
-          vPc(r.v, tot || r.t) +
-          '%;background:' +
-          r.c +
-          '"></i></span><b>' +
-          r.txt +
-          '</b></div>',
-      )
-      .join('');
+    vis = new Set([...DONESEC, ...(window.DONEPART || [])]),
+    A = [],
+    al = (l, tt, s, tag) => A.push({ l, t: tt, s, tag });
+  const cell = (v, ok, mid) =>
+    v == null ? '<td><span class="nd">—</span></td>' : '<td><span class="' + (v >= ok ? 'g' : v >= mid ? 'a' : 'r') + '">' + v + '%</span></td>';
+  let chips, right, tick;
 
-  /* ---- cifras de arriba ---- */
-  let kpis, colA, colB;
   if (!diaD) {
-    kpis =
-      K(nP + nG, 'gestorías abiertas', (urg ? '<b style="color:#d93025">' + urg + ' urgentes</b> · ' : '') + nP + ' pendientes · ' + nG + ' en proceso', null, '#d93025') +
-      K(res.length, 'gestorías resueltas', vPc(res.length, P.length) + '% del total', P.length ? res.length / P.length : 0, '#1a9d2b') +
-      K(done + '<span class="mvs">/' + DAYS.length + '</span>', 'recorridos hechos', '', done / DAYS.length) +
-      K(DONESEC.size + '<span class="mvs">/' + SECS.length + '</span>', 'secciones recorridas', '', DONESEC.size / SECS.length) +
-      K(vPc(est, estN) + '%', 'estructura armada', est + ' de ' + estN + ' puestos', estN ? est / estN : 0, '#1d4f9c') +
-      K(fmt(V.fav), 'a favor en puertas', 'meta ' + fmt(V.meta), V.meta ? V.fav / V.meta : 0, '#1d4f9c');
-    /* por tipo */
-    const cats = {};
-    pend.forEach((c) => (cats[c.cat || 'Otro'] = (cats[c.cat || 'Otro'] || 0) + 1));
-    const cr = Object.entries(cats).sort((a, b) => b[1] - a[1]);
-    const mx = cr.length ? cr[0][1] : 1;
-    const tipo = cr.length
-      ? bars(
-          cr.slice(0, 7).map(([k, n]) => ({
-            l: '<i class="mvic" style="background:' + catC(k) + '">' + svgIc(CATI[k] || 'pin') + '</i>' + esc(k),
-            v: n,
-            t: mx,
-            c: catC(k),
-            txt: n,
-          })),
-        )
-      : '<div class="mut">Nada por resolver.</div>';
-    /* zonas */
-    const vis = new Set([...DONESEC, ...(window.DONEPART || [])]);
-    const zon = bars(
-      ZN.map((z) => {
-        const v = z.secs.filter((s) => vis.has(s)).length;
-        return { l: 'Zona ' + (z.i + 1), v, t: z.secs.length, c: '#00923f', txt: v + '/' + z.secs.length };
-      }),
-    );
-    /* tendencia: gestorías nuevas por día, 14 días */
+    /* ---- alertas de campaña ---- */
+    open
+      .filter((c) => c.urg === 'urgente')
+      .sort((a, b) => a.ts - b.ts)
+      .forEach((c) => al('r', 'Urgente sin resolver: ' + esc(c.cat || 'Gestoría'), (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') + esc(gCol(c)), age(c) + ' d'));
+    ZN.forEach((z) => {
+      const plan = z.secs.filter((s) => DAYS.some((x) => x.fecha < t && x.secs.includes(s))),
+        late = plan.filter((s) => !vis.has(s)).length;
+      if (late) al(late >= 5 ? 'r' : 'a', 'Zona ' + (z.i + 1) + ' atrasada', late + (late > 1 ? ' secciones que ya tocaban, sin recorrer' : ' sección que ya tocaba, sin recorrer'), 'plan');
+    });
+    const sinMarcar = DAYS.filter((x) => x.fecha < t && !dd(x).done).length;
+    if (sinMarcar) al('a', sinMarcar + (sinMarcar > 1 ? ' recorridos pasados sin marcar' : ' recorrido pasado sin marcar'), 'Agenda · márcalos como hechos o reprográmalos', '');
+    if (can('gastos') && typeof fzAlerts === 'function')
+      try {
+        fzAlerts().forEach((x) => al(x.l === 'r' ? 'r' : 'a', esc(x.t), 'Fiscalización', ''));
+      } catch (e) {}
+    if (can('estructura'))
+      try {
+        const ot = orgTot(),
+          f = ot.sec[1] - ot.sec[0];
+        if (f) al('a', f + (f > 1 ? ' secciones sin coordinador seccional' : ' sección sin coordinador seccional'), 'Estructura · ' + ot.sec[0] + ' de ' + ot.sec[1] + ' cubiertas', '');
+      } catch (e) {}
+    open
+      .filter((c) => c.urg !== 'urgente' && age(c) >= 10)
+      .sort((a, b) => a.ts - b.ts)
+      .slice(0, 4)
+      .forEach((c) => al('a', esc(c.cat || 'Gestoría') + ' abierta hace ' + age(c) + ' días', (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') + esc(gCol(c)), age(c) + ' d'));
+    /* ---- columna derecha ---- */
+    const V = vVotos(),
+      T0 = '2027-04-05',
+      pace = Math.max(0.05, Math.min(1, (Date.parse(t) - Date.parse(T0)) / (Date.parse('2027-06-02') - Date.parse(T0)))),
+      falta = Math.max(0, V.meta - V.fav),
+      RT = S.tally.filter((x) => !x.test && x.r === 'fav');
+    const rows = ZN.map((z) => {
+      const plan = z.secs.filter((s) => DAYS.some((x) => x.fecha < t && x.secs.includes(s))),
+        zp = P.filter((c) => z.secs.includes(+c.sec)),
+        meta = z.secs.reduce((a, s) => a + (SB[s].delta || 0), 0),
+        fav = RT.filter((x) => z.secs.includes(x.sec)).length,
+        sec = z.secs.filter((s) => S.org.p['s' + s] && S.org.p['s' + s].n).length;
+      return (
+        '<tr><th>Zona ' +
+        (z.i + 1) +
+        '</th>' +
+        cell(plan.length ? vPc(plan.filter((s) => vis.has(s)).length, plan.length) : null, 90, 70) +
+        cell(zp.length ? vPc(zp.filter((c) => c.st === 'res').length, zp.length) : null, 60, 35) +
+        cell(vPc(sec, z.secs.length), 80, 50) +
+        cell(meta ? Math.round((100 * fav) / meta / pace) : null, 90, 70) +
+        '</tr>'
+      );
+    }).join('');
     const days = [];
     for (let i = 13; i >= 0; i--) {
       const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
-      days.push({ k: x.toDateString(), l: x.getDate(), n: 0, r: 0 });
+      days.push({ k: x.toDateString(), n: 0, r: 0, l: x.getDate() });
     }
     P.forEach((c) => {
       const x = days.find((y) => y.k === new Date(c.ts).toDateString());
@@ -206,124 +207,126 @@ function mvRender() {
         if (c.st === 'res') x.r++;
       }
     });
-    const tm = Math.max(1, ...days.map((x) => x.n)),
-      bw = 100 / 14;
-    const ten =
-      '<svg class="mvten" viewBox="0 0 100 44" preserveAspectRatio="none">' +
+    const tm = Math.max(1, ...days.map((x) => x.n));
+    const spark =
+      '<svg class="mvspark" viewBox="0 0 400 96" preserveAspectRatio="none">' +
       days
-        .map((x, i) => {
-          const h = (36 * x.n) / tm,
-            hr = (36 * x.r) / tm;
-          return (
-            '<rect x="' + (i * bw + 0.8) + '" y="' + (38 - h) + '" width="' + (bw - 1.6) + '" height="' + h + '" rx="1" fill="#d93025" opacity=".85"/>' +
-            '<rect x="' + (i * bw + 0.8) + '" y="' + (38 - hr) + '" width="' + (bw - 1.6) + '" height="' + hr + '" rx="1" fill="#1a9d2b"/>'
-          );
-        })
+        .map(
+          (x, i) =>
+            '<rect x="' + (i * 28.5 + 2) + '" y="' + (84 - (76 * x.n) / tm).toFixed(1) + '" width="22" height="' + ((76 * x.n) / tm).toFixed(1) + '" rx="3" fill="#ff4d4f" opacity=".75"/>' +
+            '<rect x="' + (i * 28.5 + 2) + '" y="' + (84 - (76 * x.r) / tm).toFixed(1) + '" width="22" height="' + ((76 * x.r) / tm).toFixed(1) + '" rx="3" fill="#2bd67b"/>',
+        )
         .join('') +
-      '</svg><div class="mvtenx">' +
+      '</svg><div class="mvsx">' +
       days.map((x) => '<span>' + x.l + '</span>').join('') +
-      '</div><div class="mvleg"><span><i style="background:#d93025"></i>Abiertas</span><span><i style="background:#1a9d2b"></i>Ya resueltas</span></div>';
-    colA = card('Por resolver, por tipo', tipo) + card('Secciones recorridas por zona', zon) + card('Gestorías nuevas, últimos 14 días', ten);
-    /* feed */
-    const feed = P.length
-      ? P.slice()
-          .sort((a, b) => b.ts - a.ts)
-          .slice(0, 7)
-          .map(
-            (c) =>
-              '<div class="mvi"><span class="mvic" style="background:' +
-              catC(c.cat) +
-              ';--e:' +
-              ETC[etOf(c)] +
-              '">' +
-              svgIc(CATI[c.cat] || 'pin') +
-              '</span><div style="flex:1;min-width:0"><b>' +
-              esc(c.cat || 'Gestoría') +
-              (c.urg === 'urgente' ? ' <em class="mvurg">Urgente</em>' : '') +
-              '</b><div class="mut mvel">' +
-              (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') +
-              esc(gCol(c)) +
-              '</div></div><span class="mut">' +
-              rel(c.ts) +
-              '</span></div>',
-          )
-          .join('')
-      : '<div class="mut">Aún no hay gestorías.</div>';
-    const ag = ev.length
-      ? ev
-          .slice(0, 6)
-          .map(
-            (e) =>
-              '<div class="mvi"><b class="mvh">' + esc(e.hi || '') + '</b><div style="flex:1;min-width:0">' + esc(String(e.n).replace(/<[^>]+>/g, '')) + '</div></div>',
-          )
-          .join('')
-      : '<div class="mut">Sin eventos hoy.</div>';
-    colB = card('Últimas gestorías', feed, 'grow') + card('Agenda de hoy', ag);
+      '</div><div class="mvleg"><span><i style="background:#ff4d4f"></i>Nuevas</span><span><i style="background:#2bd67b"></i>Ya resueltas</span></div>';
+    right =
+      '<section class="mvc"><h3>Votos a favor contra la meta</h3>' +
+      mvGauge(V.meta ? V.fav / V.meta : 0) +
+      '<div class="mvgv"><b>' +
+      vPc(V.fav, V.meta) +
+      '%</b><span>' +
+      fmt(V.fav) +
+      ' de ' +
+      fmt(V.meta) +
+      (nD > 3 && falta ? ' · hacen falta ' + fmt(Math.ceil(falta / (nD - 3))) + ' por día' : '') +
+      '</span></div></section>' +
+      '<section class="mvc"><h3>Salud por zona</h3><table class="mvtab"><thead><tr><th></th><th>Recorridos<br>vs plan</th><th>Gestorías<br>resueltas</th><th>Con<br>seccional</th><th>Votos vs<br>lo esperado</th></tr></thead><tbody>' +
+      rows +
+      '</tbody></table></section>' +
+      '<section class="mvc"><h3>Gestorías nuevas y resueltas · 14 días</h3>' +
+      spark +
+      '</section>';
+    chips = '<span class="g">● ' + done + '/' + DAYS.length + ' recorridos</span>';
+    tick = P.slice()
+      .sort((a, b) => b.ts - a.ts)
+      .slice(0, 10)
+      .map(
+        (c) =>
+          '<b>' + esc(c.cat || 'Gestoría') + '</b> ' + (c.sec ? 'secc. ' + pad(c.sec) : '') + ' · <span style="color:' + ETC[etOf(c)] + '">' + (typeof ETN !== 'undefined' ? ETN[etOf(c)] : STN[c.st]).toLowerCase() + '</span>',
+      );
   } else {
-    const r = ddTot();
-    kpis =
-      K(r.inst + '<span class="mvs">/' + r.cas + '</span>', 'casillas instaladas', '', r.inst / r.cas, '#1a9d2b') +
-      K(r.rep + '<span class="mvs">/' + r.cas + '</span>', 'con representante', '', r.rep / r.cas, '#1d4f9c') +
-      K(r.inc, 'incidencias abiertas', r.incG ? '<b style="color:#d93025">' + r.incG + ' graves</b>' : 'ninguna grave', null, r.inc ? '#d93025' : '#1a9d2b') +
-      K(r.act + '<span class="mvs">/' + r.cas + '</span>', 'actas capturadas', '', r.act / r.cas, '#00923f') +
-      K(fmt(r.b.d || 0), 'votos de David', 'en actas capturadas', null, '#00923f');
-    const zt = ZN.map((z) => {
-      const L = CASL.filter((c) => z.secs.includes(c.s)),
-        zr = ddTot(L);
-      return '<div class="mvzt"><b>Zona ' + (z.i + 1) + '</b>' + (zr.act ? vTermo(zr, vMeta(z.secs), 1) : '<div class="mut">Sin actas aún · ' + zr.inst + '/' + zr.cas + ' instaladas</div>') + '</div>';
-    }).join('');
-    colA = card('Votos contra la meta', r.act ? vTermo(r, vMeta()) : '<div class="mut">Las actas empiezan a llegar al cierre de casillas.</div>') + card('Por zona', zt, 'grow');
+    /* ---- Día D ---- */
+    const r = ddTot(),
+      hr = d.getHours() * 60 + d.getMinutes();
     const inc = [];
     CASL.forEach((c) =>
       (cg(c.id).inc || []).forEach((i) => {
         if (!i.r) inc.push({ c, i });
       }),
     );
-    inc.sort((a, b) => (a.i.g === 'g' ? -1 : 0) - (b.i.g === 'g' ? -1 : 0));
-    colB = card(
-      'Incidencias abiertas',
-      inc.length
-        ? inc
-            .slice(0, 9)
-            .map(
-              (o) =>
-                '<div class="mvi"><span class="mvd" style="background:' +
-                (o.i.g === 'g' ? '#d93025' : '#f29900') +
-                '"></span><div style="flex:1;min-width:0"><b>Casilla ' +
-                esc(o.c.id) +
-                '</b> <span class="mut">· ' +
-                esc((INCN[o.i.tp] || o.i.tp || '') + (o.i.tx ? ' · ' + o.i.tx : '')) +
-                '</span></div></div>',
-            )
-            .join('')
-        : '<div class="mut">Sin incidencias abiertas.</div>',
-      'grow',
-    );
+    inc
+      .filter((o) => o.i.g === 'g')
+      .forEach((o) => al('r', 'Casilla ' + esc(o.c.id) + ': ' + esc(INCN[o.i.tp] || 'incidencia'), esc(o.i.tx || 'Incidencia grave'), 'grave'));
+    if (hr >= 510 && r.inst < r.cas) al(hr >= 570 ? 'r' : 'a', r.cas - r.inst + ' casillas sin reporte de instalación', 'Llama a sus representantes', '');
+    if (r.err) al('a', r.err + (r.err > 1 ? ' actas con números que no cuadran' : ' acta con números que no cuadran'), 'Revisar con el representante', '');
+    if (r.rep < r.cas) al('a', r.cas - r.rep + ' casillas sin representante', 'Defensa del voto', '');
+    inc
+      .filter((o) => o.i.g !== 'g')
+      .forEach((o) => al('a', 'Casilla ' + esc(o.c.id) + ': ' + esc(INCN[o.i.tp] || 'incidencia'), esc(o.i.tx || ''), ''));
+    const rows = ZN.map((z) => {
+      const zr = ddTot(CASL.filter((c) => z.secs.includes(c.s))),
+        est = zr.act >= Math.ceil(zr.cas * 0.1) && zr.lnA ? (zr.b.d * zr.lnT) / zr.lnA : null,
+        meta = vMeta(z.secs);
+      return (
+        '<tr><th>Zona ' +
+        (z.i + 1) +
+        '</th>' +
+        cell(vPc(zr.inst, zr.cas), 95, 80) +
+        cell(vPc(zr.rep, zr.cas), 90, 70) +
+        cell(vPc(zr.act, zr.cas), 90, 50) +
+        cell(est != null && meta ? Math.round((100 * est) / meta) : null, 100, 85) +
+        '</tr>'
+      );
+    }).join('');
+    right =
+      '<section class="mvc"><h3>Votos contra la meta</h3>' +
+      (r.act ? vTermo(r, vMeta()) : '<div class="mut">Las actas empiezan a llegar al cierre de casillas.</div>') +
+      '</section><section class="mvc"><h3>Salud por zona</h3><table class="mvtab"><thead><tr><th></th><th>Instaladas</th><th>Con<br>representante</th><th>Actas</th><th>Votos vs<br>meta</th></tr></thead><tbody>' +
+      rows +
+      '</tbody></table></section>';
+    chips = '<span class="g">● ' + r.act + '/' + r.cas + ' actas</span>';
+    tick = inc.slice(0, 10).map((o) => '<b>Casilla ' + esc(o.c.id) + '</b> · ' + esc(INCN[o.i.tp] || '') + (o.i.tx ? ' · ' + esc(o.i.tx) : ''));
   }
-
+  A.sort((a, b) => (a.l === b.l ? 0 : a.l === 'r' ? -1 : 1));
+  const nr = A.filter((x) => x.l === 'r').length,
+    na = A.length - nr,
+    MAXA = 9;
+  const alerts = A.length
+    ? A.slice(0, MAXA)
+        .map((x) => '<div class="mval ' + x.l + '"><div><b>' + x.t + '</b><span>' + (x.s || '') + '</span></div>' + (x.tag ? '<em>' + x.tag + '</em>' : '') + '</div>')
+        .join('') + (A.length > MAXA ? '<div class="mvmas">y ' + (A.length - MAXA) + ' más</div>' : '')
+    : '<div class="mval ok"><div><b>Todo en orden</b><span>No hay nada urgente por atender</span></div></div>';
+  chips =
+    (nr ? '<span class="r">● ' + nr + (nr > 1 ? ' alertas rojas' : ' alerta roja') + '</span>' : '') +
+    (na ? '<span class="a">● ' + na + ' por vigilar</span>' : '') +
+    (A.length ? '' : '<span class="g">● Todo en orden</span>') +
+    chips;
+  const tk = tick.length ? tick.join('<i>·</i>') : 'Sin movimientos recientes';
   m.innerHTML =
-    '<header class="mvhd"><div><div class="mvt">Distrito 02</div><div class="mut">David de la Peña · Diputación local</div></div>' +
-    '<div class="mvnow"><span class="mvclock">' +
-    d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) +
-    '</span><span class="mut mvdate">' +
-    d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }) +
-    ' · <span class="mvlive"></span> en vivo</span></div>' +
-    '<div class="mvdd">' +
-    (nD > 0 ? '<b>' + nD + '</b><span>' + (nD === 1 ? 'día para el<br>Día D' : 'días para el<br>Día D') + '</span>' : nD === 0 ? '<b class="hoy">Hoy</b><span>es el<br>Día D</span>' : '<span>Elección<br>concluida</span>') +
-    '</div><button class="mvx" id="mvx" aria-label="Salir">✕</button></header>' +
+    '<header class="mvhd"><div class="mvt">Centro de mando <span>· Distrito 02</span></div><div class="mvst">' +
+    chips +
+    '</div><div class="mvnow"><span class="mvclock">' +
+    d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }) +
+    '</span><span class="mvdate">' +
+    d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) +
+    ' · ' +
+    (nD > 0 ? nD + (nD === 1 ? ' día' : ' días') + ' al Día D' : nD === 0 ? 'Día D' : 'elección concluida') +
+    '</span></div><button class="mvx" id="mvx" aria-label="Salir">✕</button></header>' +
     '<div class="mvmap"><div class="mvleg mvmapleg">' +
     (diaD
-      ? '<span><i style="background:#d93025"></i>Incidencia</span><span><i style="background:#1a9d2b"></i>Instalada</span><span><i style="background:#1d4f9c"></i>Con acta</span>'
-      : '<span><i style="background:#d93025"></i>Pendiente</span><span><i style="background:#f29900"></i>En proceso</span><span><i style="background:#1a9d2b"></i>Resuelta</span><span><i style="background:#a3a3a3;border-radius:3px"></i>Sección recorrida</span>') +
-    '</div></div><div class="mvbody"><div class="mvkpis' +
-    (diaD ? ' dd' : '') +
-    '">' +
-    kpis +
-    '</div><div class="mvcol">' +
-    colA +
-    '</div><div class="mvcol">' +
-    colB +
-    '</div></div>';
+      ? '<span><i style="background:#d93025"></i>Casilla con incidencia</span><span><i style="background:#1a9d2b"></i>Todas instaladas</span><span><i style="background:#f29900"></i>Faltan por instalar</span><span class="sep"></span><span>Fondo: ganador 2024 por sección</span>'
+      : '<span><i style="background:#1a9d2b"></i>Recorrida</span><span><i style="background:#d93025"></i>Atrasada</span><span><i style="background:#f29900"></i>En curso</span><span><i style="background:#8a94a6"></i>Por recorrer</span><span class="sep"></span><span><i style="background:#d93025;border-radius:50%"></i>Gestoría pendiente</span><span><i style="background:#f29900;border-radius:50%"></i>En proceso</span><span><i style="background:#1a9d2b;border-radius:50%"></i>Resuelta</span>') +
+    '</div></div>' +
+    '<div class="mvbody"><div class="mvcol mvleft"><h3>Atender ahora</h3>' +
+    alerts +
+    '</div><div class="mvcol mvright">' +
+    right +
+    '</div><div class="mvtick"><span class="mvtl">EN VIVO</span><div class="mvtw"><div class="mvtr"><span>' +
+    tk +
+    '</span><span aria-hidden="true">' +
+    tk +
+    '</span></div></div></div></div>';
   $('mvx').onclick = closeMaestra;
   if (first) setTimeout(mvFit, 30);
   reqDraw();
