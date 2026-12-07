@@ -41,11 +41,18 @@ function openMaestra() {
         .catch(() => {});
   } catch (e) {}
 }
+function mvPlace() {
+  const hole = document.querySelector('#mv .mvmap'),
+    mw = $('mapwrap');
+  if (!hole || !mw) return;
+  const r = hole.getBoundingClientRect();
+  const v = { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto' };
+  Object.keys(v).forEach((k) => mw.style.setProperty(k, v[k], 'important'));
+}
 function mvFit() {
+  mvPlace();
+  resize();
   fitBounds(OUTER, 0.04);
-  const wide = innerWidth > 820,
-    pw = wide ? 410 : 0,
-    ph = wide ? 0 : innerHeight * 0.46 + 10;
   const bb = () => {
     let a = 1e9,
       b = 1e9,
@@ -61,12 +68,10 @@ function mvFit() {
     return [a, b, c, d];
   };
   let r = bb();
-  const aw = W - pw - 48,
-    ah = H - ph - 48,
-    k = Math.min(aw / (r[2] - r[0]), ah / (r[3] - r[1]));
+  const k = Math.min((W - 40) / (r[2] - r[0]), (H - 56) / (r[3] - r[1]));
   view.z = Math.min(17, view.z + Math.log2(k));
   r = bb();
-  panPx((W - pw) / 2 - (r[0] + r[2]) / 2, (H - ph) / 2 - (r[1] + r[3]) / 2);
+  panPx(W / 2 - (r[0] + r[2]) / 2, (H + 16) / 2 - (r[1] + r[3]) / 2);
   reqDraw();
 }
 const mvFitL = () => {
@@ -87,6 +92,8 @@ function closeMaestra() {
   mvWake = null;
   const m = $('mv');
   if (m) m.remove();
+  const mw = $('mapwrap');
+  if (mw) ['top', 'left', 'width', 'height', 'right', 'bottom'].forEach((k) => mw.style.removeProperty(k));
   setTimeout(() => {
     resize();
     fitBounds(OUTER, 0.05);
@@ -96,16 +103,20 @@ function closeMaestra() {
 function mvRender() {
   const m = $('mv');
   if (!m || !window.MAE) return;
+  const first = !m.querySelector('.mvmap');
   mvLast = Date.now();
   const d = new Date(),
-    P = S.caps.filter((c) => c.k === 'Petición' && !c.test),
-    pend = P.filter((c) => c.st !== 'res'),
-    res = P.filter((c) => c.st === 'res');
-  const done = DAYS.filter((x) => dd(x).done).length,
     t = todayIso(),
     nD = daysTo(DIAD),
-    cats = {};
-  pend.forEach((c) => (cats[c.cat] = (cats[c.cat] || 0) + 1));
+    diaD = t >= DIAD,
+    P = S.caps.filter((c) => c.k === 'Petición' && !c.test),
+    pend = P.filter((c) => c.st !== 'res'),
+    nP = P.filter((c) => c.st === 'pend' || !c.st).length,
+    nG = P.filter((c) => c.st === 'gest').length,
+    res = P.filter((c) => c.st === 'res'),
+    urg = pend.filter((c) => c.urg === 'urgente').length,
+    done = DAYS.filter((x) => dd(x).done).length,
+    V = vVotos();
   let est = 0,
     estN = 0;
   try {
@@ -118,82 +129,203 @@ function mvRender() {
     const s = (Date.now() - ts) / 1000;
     return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min' : s < 86400 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' d';
   };
-  const k = (v, l, c) =>
-    '<div class="mvk"><div class="mvv"' + (c ? ' style="color:' + c + '"' : '') + '>' + v + '</div><div class="mvl">' + l + '</div></div>';
-  m.innerHTML =
-    '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mvt">🗳 Distrito 02</div><div class="mut">David de la Peña · Diputación local</div></div><button class="mvx" id="mvx" aria-label="Salir">✕</button></div>' +
-    '<div class="row" style="justify-content:space-between;margin:8px 0 12px"><div class="mvclock">' +
-    d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) +
-    '</div><div class="mut" style="text-align:right">' +
-    d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }) +
-    '<br><span class="mvlive"></span> en vivo</div></div>' +
-    '<div class="mvg">' +
-    k(P.filter((c) => c.st === 'pend' || !c.st).length, 'gestorías pendientes', '#d93025') +
-    k(P.filter((c) => c.st === 'gest').length, 'en proceso', '#f29900') +
-    k(res.length, 'gestorías resueltas', '#1a9d2b') +
-    k(done + '<span class="mvs">/' + DAYS.length + '</span>', 'recorridos hechos') +
-    k(DONESEC.size + '<span class="mvs">/' + SECS.length + '</span>', 'secciones recorridas') +
-    (estN ? k(Math.round((100 * est) / estN) + '%', 'estructura armada') : '') +
-    (nD >= 0 ? k(nD, nD === 1 ? 'día para el Día D' : 'días para el Día D', '#b3261e') : '') +
+  /* tarjeta de cifra: con anillo si hay porcentaje */
+  const K = (v, l, sub, p, c) =>
+    '<div class="mvk">' +
+    (p != null ? vRing(p, c || '#00923f', '', '', 64) : '') +
+    '<div><div class="mvv"' +
+    (c && p == null ? ' style="color:' + c + '"' : '') +
+    '>' +
+    v +
+    '</div><div class="mvl">' +
+    l +
     '</div>' +
-    (Object.keys(cats).length
-      ? '<h3>Por resolver, por tipo</h3>' +
-        Object.entries(cats)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 6)
-          .map(
-            ([c, n]) =>
-              '<div class="vr"><div class="vr-t"><span>' +
-              (PCAT[c] || '📌') +
-              ' ' +
-              esc(c || 'Otro') +
-              '</span><b>' +
-              n +
-              '</b></div><div class="vr-b"><i style="width:' +
-              (100 * n) / pend.length +
-              '%;background:#d93025"></i></div></div>',
-          )
-          .join('')
-      : '') +
-    '<h3>Últimas gestorías</h3>' +
-    (P.length
+    (sub ? '<div class="mvsub">' + sub + '</div>' : '') +
+    '</div></div>';
+  const card = (h, body, cls) => '<section class="mvc ' + (cls || '') + '"><h3>' + h + '</h3>' + body + '</section>';
+  const bars = (rows, tot) =>
+    rows
+      .map(
+        (r) =>
+          '<div class="mvbar"><span class="mvbn">' +
+          r.l +
+          '</span><span class="mvbt"><i style="width:' +
+          vPc(r.v, tot || r.t) +
+          '%;background:' +
+          r.c +
+          '"></i></span><b>' +
+          r.txt +
+          '</b></div>',
+      )
+      .join('');
+
+  /* ---- cifras de arriba ---- */
+  let kpis, colA, colB;
+  if (!diaD) {
+    kpis =
+      K(nP + nG, 'gestorías abiertas', (urg ? '<b style="color:#d93025">' + urg + ' urgentes</b> · ' : '') + nP + ' pendientes · ' + nG + ' en proceso', null, '#d93025') +
+      K(res.length, 'gestorías resueltas', vPc(res.length, P.length) + '% del total', P.length ? res.length / P.length : 0, '#1a9d2b') +
+      K(done + '<span class="mvs">/' + DAYS.length + '</span>', 'recorridos hechos', '', done / DAYS.length) +
+      K(DONESEC.size + '<span class="mvs">/' + SECS.length + '</span>', 'secciones recorridas', '', DONESEC.size / SECS.length) +
+      K(vPc(est, estN) + '%', 'estructura armada', est + ' de ' + estN + ' puestos', estN ? est / estN : 0, '#1d4f9c') +
+      K(fmt(V.fav), 'a favor en puertas', 'meta ' + fmt(V.meta), V.meta ? V.fav / V.meta : 0, '#1d4f9c');
+    /* por tipo */
+    const cats = {};
+    pend.forEach((c) => (cats[c.cat || 'Otro'] = (cats[c.cat || 'Otro'] || 0) + 1));
+    const cr = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+    const mx = cr.length ? cr[0][1] : 1;
+    const tipo = cr.length
+      ? bars(
+          cr.slice(0, 7).map(([k, n]) => ({
+            l: '<i class="mvic" style="background:' + catC(k) + '">' + svgIc(CATI[k] || 'pin') + '</i>' + esc(k),
+            v: n,
+            t: mx,
+            c: catC(k),
+            txt: n,
+          })),
+        )
+      : '<div class="mut">Nada por resolver.</div>';
+    /* zonas */
+    const vis = new Set([...DONESEC, ...(window.DONEPART || [])]);
+    const zon = bars(
+      ZN.map((z) => {
+        const v = z.secs.filter((s) => vis.has(s)).length;
+        return { l: 'Zona ' + (z.i + 1), v, t: z.secs.length, c: '#00923f', txt: v + '/' + z.secs.length };
+      }),
+    );
+    /* tendencia: gestorías nuevas por día, 14 días */
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
+      days.push({ k: x.toDateString(), l: x.getDate(), n: 0, r: 0 });
+    }
+    P.forEach((c) => {
+      const x = days.find((y) => y.k === new Date(c.ts).toDateString());
+      if (x) {
+        x.n++;
+        if (c.st === 'res') x.r++;
+      }
+    });
+    const tm = Math.max(1, ...days.map((x) => x.n)),
+      bw = 100 / 14;
+    const ten =
+      '<svg class="mvten" viewBox="0 0 100 44" preserveAspectRatio="none">' +
+      days
+        .map((x, i) => {
+          const h = (36 * x.n) / tm,
+            hr = (36 * x.r) / tm;
+          return (
+            '<rect x="' + (i * bw + 0.8) + '" y="' + (38 - h) + '" width="' + (bw - 1.6) + '" height="' + h + '" rx="1" fill="#d93025" opacity=".85"/>' +
+            '<rect x="' + (i * bw + 0.8) + '" y="' + (38 - hr) + '" width="' + (bw - 1.6) + '" height="' + hr + '" rx="1" fill="#1a9d2b"/>'
+          );
+        })
+        .join('') +
+      '</svg><div class="mvtenx">' +
+      days.map((x) => '<span>' + x.l + '</span>').join('') +
+      '</div><div class="mvleg"><span><i style="background:#d93025"></i>Abiertas</span><span><i style="background:#1a9d2b"></i>Ya resueltas</span></div>';
+    colA = card('Por resolver, por tipo', tipo) + card('Secciones recorridas por zona', zon) + card('Gestorías nuevas, últimos 14 días', ten);
+    /* feed */
+    const feed = P.length
       ? P.slice()
           .sort((a, b) => b.ts - a.ts)
-          .slice(0, 6)
+          .slice(0, 7)
           .map(
             (c) =>
-              '<div class="mvi"><span class="mvd" style="background:' +
-              (c.st === 'res' ? '#1a9d2b' : '#d93025') +
-              '"></span><div style="flex:1;min-width:0"><b>' +
-              (PCAT[c.cat] || '') +
-              ' ' +
+              '<div class="mvi"><span class="mvic" style="background:' +
+              catC(c.cat) +
+              ';--e:' +
+              ETC[etOf(c)] +
+              '">' +
+              svgIc(CATI[c.cat] || 'pin') +
+              '</span><div style="flex:1;min-width:0"><b>' +
               esc(c.cat || 'Gestoría') +
-              '</b> <span class="mut">· ' +
-              (c.sec ? 'secc. ' + pad(c.sec) : '') +
-              ' ' +
+              (c.urg === 'urgente' ? ' <em class="mvurg">Urgente</em>' : '') +
+              '</b><div class="mut mvel">' +
+              (c.sec ? 'Secc. ' + pad(c.sec) + ' · ' : '') +
               esc(gCol(c)) +
-              '</span></div><span class="mut">' +
+              '</div></div><span class="mut">' +
               rel(c.ts) +
               '</span></div>',
           )
           .join('')
-      : '<div class="mut">Aún no hay gestorías.</div>') +
-    (ev.length
-      ? '<h3>Agenda de hoy</h3>' +
-        ev
-          .slice(0, 5)
+      : '<div class="mut">Aún no hay gestorías.</div>';
+    const ag = ev.length
+      ? ev
+          .slice(0, 6)
           .map(
             (e) =>
-              '<div class="mvi"><b style="flex:none;width:48px">' +
-              esc(e.hi || '') +
-              '</b><div style="flex:1;min-width:0">' +
-              esc(String(e.n).replace(/<[^>]+>/g, '')) +
-              '</div></div>',
+              '<div class="mvi"><b class="mvh">' + esc(e.hi || '') + '</b><div style="flex:1;min-width:0">' + esc(String(e.n).replace(/<[^>]+>/g, '')) + '</div></div>',
           )
           .join('')
-      : '') +
-    '<div class="mvleg"><span><i style="background:#d93025"></i>Pendiente</span><span><i style="background:#f29900"></i>En proceso</span><span><i style="background:#1a9d2b"></i>Resuelta</span><span><i style="background:#a3a3a3;border-radius:3px"></i>Sección recorrida</span></div>';
+      : '<div class="mut">Sin eventos hoy.</div>';
+    colB = card('Últimas gestorías', feed, 'grow') + card('Agenda de hoy', ag);
+  } else {
+    const r = ddTot();
+    kpis =
+      K(r.inst + '<span class="mvs">/' + r.cas + '</span>', 'casillas instaladas', '', r.inst / r.cas, '#1a9d2b') +
+      K(r.rep + '<span class="mvs">/' + r.cas + '</span>', 'con representante', '', r.rep / r.cas, '#1d4f9c') +
+      K(r.inc, 'incidencias abiertas', r.incG ? '<b style="color:#d93025">' + r.incG + ' graves</b>' : 'ninguna grave', null, r.inc ? '#d93025' : '#1a9d2b') +
+      K(r.act + '<span class="mvs">/' + r.cas + '</span>', 'actas capturadas', '', r.act / r.cas, '#00923f') +
+      K(fmt(r.b.d || 0), 'votos de David', 'en actas capturadas', null, '#00923f');
+    const zt = ZN.map((z) => {
+      const L = CASL.filter((c) => z.secs.includes(c.s)),
+        zr = ddTot(L);
+      return '<div class="mvzt"><b>Zona ' + (z.i + 1) + '</b>' + (zr.act ? vTermo(zr, vMeta(z.secs), 1) : '<div class="mut">Sin actas aún · ' + zr.inst + '/' + zr.cas + ' instaladas</div>') + '</div>';
+    }).join('');
+    colA = card('Votos contra la meta', r.act ? vTermo(r, vMeta()) : '<div class="mut">Las actas empiezan a llegar al cierre de casillas.</div>') + card('Por zona', zt, 'grow');
+    const inc = [];
+    CASL.forEach((c) =>
+      (cg(c.id).inc || []).forEach((i) => {
+        if (!i.r) inc.push({ c, i });
+      }),
+    );
+    inc.sort((a, b) => (a.i.g === 'g' ? -1 : 0) - (b.i.g === 'g' ? -1 : 0));
+    colB = card(
+      'Incidencias abiertas',
+      inc.length
+        ? inc
+            .slice(0, 9)
+            .map(
+              (o) =>
+                '<div class="mvi"><span class="mvd" style="background:' +
+                (o.i.g === 'g' ? '#d93025' : '#f29900') +
+                '"></span><div style="flex:1;min-width:0"><b>Casilla ' +
+                esc(o.c.id) +
+                '</b> <span class="mut">· ' +
+                esc((INCN[o.i.tp] || o.i.tp || '') + (o.i.tx ? ' · ' + o.i.tx : '')) +
+                '</span></div></div>',
+            )
+            .join('')
+        : '<div class="mut">Sin incidencias abiertas.</div>',
+      'grow',
+    );
+  }
+
+  m.innerHTML =
+    '<header class="mvhd"><div><div class="mvt">Distrito 02</div><div class="mut">David de la Peña · Diputación local</div></div>' +
+    '<div class="mvnow"><span class="mvclock">' +
+    d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) +
+    '</span><span class="mut mvdate">' +
+    d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }) +
+    ' · <span class="mvlive"></span> en vivo</span></div>' +
+    '<div class="mvdd">' +
+    (nD > 0 ? '<b>' + nD + '</b><span>' + (nD === 1 ? 'día para el<br>Día D' : 'días para el<br>Día D') + '</span>' : nD === 0 ? '<b class="hoy">Hoy</b><span>es el<br>Día D</span>' : '<span>Elección<br>concluida</span>') +
+    '</div><button class="mvx" id="mvx" aria-label="Salir">✕</button></header>' +
+    '<div class="mvmap"><div class="mvleg mvmapleg">' +
+    (diaD
+      ? '<span><i style="background:#d93025"></i>Incidencia</span><span><i style="background:#1a9d2b"></i>Instalada</span><span><i style="background:#1d4f9c"></i>Con acta</span>'
+      : '<span><i style="background:#d93025"></i>Pendiente</span><span><i style="background:#f29900"></i>En proceso</span><span><i style="background:#1a9d2b"></i>Resuelta</span><span><i style="background:#a3a3a3;border-radius:3px"></i>Sección recorrida</span>') +
+    '</div></div><div class="mvbody"><div class="mvkpis' +
+    (diaD ? ' dd' : '') +
+    '">' +
+    kpis +
+    '</div><div class="mvcol">' +
+    colA +
+    '</div><div class="mvcol">' +
+    colB +
+    '</div></div>';
   $('mvx').onclick = closeMaestra;
+  if (first) setTimeout(mvFit, 30);
   reqDraw();
 }
 addEventListener('storage', (e) => {
@@ -212,6 +344,7 @@ addEventListener('storage', (e) => {
 setInterval(() => {
   if (window.MAE) {
     const c = document.querySelector('.mvclock');
+    if (Date.now() - mvLast > 60000) mvRender();
     if (c) c.textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
   }
 }, 10000);
