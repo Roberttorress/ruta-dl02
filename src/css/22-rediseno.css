@@ -1376,3 +1376,186 @@ nav button:active {
     color: #08111c;
   }
 }
+
+/* ================= Centrado ================= */
+/* el hueco para el botón de cerrar va solo en el encabezado, no en toda la ventana */
+#mbox > #sg:first-child,
+#mbox > .cq:first-child,
+#mbox > .dvhome:first-child {
+  padding-right: 0;
+}
+#sg .sghero .sghd {
+  padding-right: 40px;
+}
+.cq .cqh {
+  padding-right: 46px;
+}
+.sg3 .sgpeople > div {
+  text-align: left;
+}
+.sgs2 b {
+  white-space: nowrap;
+}
+.sgs2 {
+  width: 84px;
+}
+.sgst2::before,
+.sgst2::after {
+  left: 42px;
+  right: 42px;
+}
+.sgst2::after {
+  width: calc((100% - 84px) * var(--p));
+}
+/* Davidsito: anillos y días al Día D a todo lo ancho y centrados */
+.dvansb .dvrings {
+  margin-left: -38px;
+}
+.dvnd {
+  text-align: center;
+  margin-left: -38px;
+}
+.dv2 .dvhh {
+  align-items: center;
+}
+.dv2 .dvbub {
+  margin-bottom: 0;
+}
+.dvq {
+  justify-content: flex-start;
+}
+@media (min-width: 520px) {
+  .dvq {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+/* estructura: tarjetas de zona sin cortar textos */
+.ozc {
+  flex-direction: column;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 8px;
+}
+.ozc em {
+  white-space: normal;
+}
+/* agenda: la raya de "Ahora" no tapa el texto */
+.agnow {
+  z-index: 1;
+}
+.agtl2 .agi {
+  z-index: 2;
+}
+.agnow span {
+  z-index: 3;
+}
+
+/* ================= Movimiento ================= */
+@keyframes lvIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dvsec:not([hidden]) {
+  animation: dvswap 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes dvswap {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+.dvq button {
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* al soltar, el botón regresa con un pequeño rebote */
+.btn,
+.dvq button,
+.cq .cqcats button,
+.cqseg button,
+.cqmic,
+.ozc,
+.ohc,
+.vzm,
+.dvrt,
+.dvuc,
+.dvrings button,
+.sgcard,
+.agi,
+.ddal button,
+.sgmain,
+.sgcall a,
+nav button {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease, box-shadow 0.2s ease;
+}
+.btn:active,
+.dvq button:active,
+.cq .cqcats button:active,
+.cqseg button:active,
+.cqmic:active,
+.ozc:active,
+.ohc:active,
+.vzm:active,
+.dvrt:active,
+.dvuc:active,
+.dvrings button:active,
+.sgcard:active,
+.agi:active,
+.ddal button:active,
+.sgmain:active,
+.sgcall a:active,
+nav button:active {
+  transition-duration: 0.08s;
+}
+.cq .cqcats button.on {
+  animation: catpick 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes catpick {
+  40% {
+    transform: scale(1.08);
+  }
+}
+.cqseg button.on {
+  animation: catpick 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* en computadora: las tarjetas se levantan un poco al pasar el mouse */
+@media (hover: hover) and (pointer: fine) {
+  .dvrt:hover,
+  .dvuc:hover,
+  .ozc:hover,
+  .vzm:hover,
+  .sgcard:hover,
+  .dvrings button:hover,
+  .cq .cqcats button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px #0000001a;
+  }
+}
+.dvbig {
+  animation: dvpop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards, dvWave 3.2s ease-in-out 0.5s infinite;
+}
+@keyframes dvpop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+.dvme {
+  animation: lvIn 0.3s ease both;
+  transform-origin: right bottom;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dvsec:not([hidden]),
+  .cq .cqcats button.on,
+  .cqseg button.on,
+  .dvbig,
+  .dvme {
+    animation: none;
+  }
+}
