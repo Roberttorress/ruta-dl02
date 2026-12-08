@@ -217,7 +217,7 @@ function gestoriaTap(x, y) {
 })();
 /* ---------- capas ---------- */
 const LYS = [
-  ['res', 'Resultado 2024', 'Quién ganó cada sección', () => true, 'linear-gradient(135deg,#c8102e 0 34%,#f07d00 34% 67%,#8a1538 67%)'],
+  ['res', 'Resultado 2024', 'Quién ganó cada sección', () => true, 'linear-gradient(135deg,#1d4f9c 0 34%,#f07d00 34% 67%,#8a1538 67%)'],
   [
     'av',
     'Avance',

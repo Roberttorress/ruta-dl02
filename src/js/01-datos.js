@@ -42,10 +42,10 @@ delete window.__D;
 const DIAD = '2027-06-06';
 const CM = { 1: '#c8102e', 2: '#c8102e', 3: '#c8102e' };
 const CAT = {
-  FyC: { c: '#c8102e', n: 'Ganó Fuerza y Corazón', s: 'Fuerza y Corazón' },
+  FyC: { c: '#1d4f9c', n: 'Ganó Fuerza y Corazón', s: 'Fuerza y Corazón' },
   MC: { c: '#f07d00', n: 'Ganó MC', s: 'MC' },
   Morena: { c: '#8a1538', n: 'Ganó Morena', s: 'Morena' },
-  PT: { c: '#e0a800', n: 'Ganó PT', s: 'PT' },
+  PT: { c: '#d52b1e', n: 'Ganó PT', s: 'PT' },
   PVEM: { c: '#2e9d4f', n: 'Ganó PVEM', s: 'PVEM' },
   VIDA: { c: '#7b4fa0', n: 'Ganó VIDA', s: 'VIDA' },
 };
