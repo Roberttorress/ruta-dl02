@@ -42,13 +42,13 @@ function drawCasillas() {
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(q[0] - r, q[1] - r, 2 * r, 2 * r, 4);
     else ctx.rect(q[0] - r, q[1] - r, 2 * r, 2 * r);
-    ctx.fillStyle = st || (conf ? '#1d4f9c' : '#fff');
+    ctx.fillStyle = st || (conf ? '#c8102e' : '#fff');
     ctx.shadowColor = '#0004';
     ctx.shadowBlur = 3;
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = conf || st ? '#fff' : '#1d4f9c';
+    ctx.strokeStyle = conf || st ? '#fff' : '#c8102e';
     if (!conf && !st) ctx.setLineDash([3, 2]);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -56,7 +56,7 @@ function drawCasillas() {
     ctx.save();
     ctx.translate(q[0] - 12 * sc, q[1] - 12 * sc);
     ctx.scale(sc, sc);
-    ctx.strokeStyle = conf || st ? '#fff' : '#1d4f9c';
+    ctx.strokeStyle = conf || st ? '#fff' : '#c8102e';
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -217,7 +217,7 @@ function gestoriaTap(x, y) {
 })();
 /* ---------- capas ---------- */
 const LYS = [
-  ['res', 'Resultado 2024', 'Quién ganó cada sección', () => true, 'linear-gradient(135deg,#1d4f9c 0 34%,#f07d00 34% 67%,#8a1538 67%)'],
+  ['res', 'Resultado 2024', 'Quién ganó cada sección', () => true, 'linear-gradient(135deg,#c8102e 0 34%,#f07d00 34% 67%,#8a1538 67%)'],
   [
     'av',
     'Avance',

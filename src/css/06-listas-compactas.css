@@ -16,7 +16,7 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #1d4f9c14;
+  background: #c8102e14;
   color: var(--b);
   display: flex;
   align-items: center;
@@ -206,7 +206,7 @@
   color: #009a44;
 }
 .arow.today {
-  background: #1d4f9c0d;
+  background: #c8102e0d;
   border-radius: 12px;
 }
 .arow.today .adate b {

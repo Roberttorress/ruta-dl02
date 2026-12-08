@@ -1,11 +1,11 @@
 :root {
   --sh: 0 1px 2px #0000000a, 0 6px 18px #0000000f;
-  --bgrad: linear-gradient(180deg, #2a66c4, #1d4f9c);
+  --bgrad: linear-gradient(180deg, #e0283f, #c8102e);
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.hc) {
     --sh: 0 1px 2px #0006;
-    --bgrad: linear-gradient(180deg, #3b78d8, #2459b3);
+    --bgrad: linear-gradient(180deg, #e8455a, #b70e2a);
   }
 }
 body {
@@ -342,7 +342,7 @@ select {
 }
 #gate,
 #boot {
-  background: radial-gradient(120% 80% at 50% 0, #2e6bcb 0, #1d4f9c 45%, #143a75 100%) !important;
+  background: radial-gradient(120% 80% at 50% 0, #2e6bcb 0, #c8102e 45%, #143a75 100%) !important;
 }
 #gate::before,
 #boot::before {
@@ -515,7 +515,7 @@ select {
   background: var(--bgrad);
   border: 0;
   color: #fff;
-  box-shadow: 0 6px 18px #1d4f9c40;
+  box-shadow: 0 6px 18px #c8102e40;
 }
 .oslot.v2.cand .orole,
 .oslot.v2.cand .osub {
@@ -656,7 +656,7 @@ select {
 .omet i {
   display: block;
   height: 100%;
-  background: #1d4f9c;
+  background: #c8102e;
 }
 .omet i.p,
 .omel i.p {
@@ -775,7 +775,7 @@ details.mgroup > summary > .ic:first-child {
   box-sizing: border-box;
 }
 .mlist .mitem:nth-child(1) {
-  --c: #1d4f9c;
+  --c: #c8102e;
 }
 .mlist .mitem:nth-child(2) {
   --c: #ce1126;
@@ -796,7 +796,7 @@ details.mgroup:nth-of-type(3) {
   --c: #5f6670;
 }
 details.mgroup:nth-of-type(4) {
-  --c: #1d4f9c;
+  --c: #c8102e;
 }
 details.mgroup:nth-of-type(5) {
   --c: #7b4fa0;
@@ -817,7 +817,7 @@ details.mgroup {
   box-shadow: 0 1px 2px #0000000a;
 }
 .drow .dic {
-  background: linear-gradient(135deg, #1d4f9c1f, #1d4f9c0d);
+  background: linear-gradient(135deg, #c8102e1f, #c8102e0d);
 }
 .pill.pd {
   background: linear-gradient(180deg, #e21b33, #ce1126);
@@ -829,7 +829,7 @@ details.mgroup {
 }
 .agw .on b {
   background: var(--bgrad);
-  box-shadow: 0 3px 8px #1d4f9c40;
+  box-shadow: 0 3px 8px #c8102e40;
 }
 .agc {
   box-shadow: 0 1px 2px #0000000a;
@@ -859,7 +859,7 @@ details.mgroup {
 }
 .cqcats button.on {
   background: var(--bgrad);
-  box-shadow: 0 3px 10px #1d4f9c40;
+  box-shadow: 0 3px 10px #c8102e40;
 }
 .kpi .card.kf.on {
   outline: 0;

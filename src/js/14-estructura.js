@@ -272,7 +272,7 @@ function rEst() {
       '<h1>Estructura</h1>' +
       nav +
       '<div class="ddhero">' +
-      ring(dirOk / dirN, '#1d4f9c', vPc(dirOk, dirN) + '%', 'completa') +
+      ring(dirOk / dirN, '#c8102e', vPc(dirOk, dirN) + '%', 'completa') +
       '<div><b>' +
       dirOk +
       ' de ' +
@@ -304,7 +304,7 @@ function rEst() {
       nav +
       pyrBar(
         [
-          ['sc', 'Seccionales', t.sec[0], t.sec[1], '#1d4f9c'],
+          ['sc', 'Seccionales', t.sec[0], t.sec[1], '#c8102e'],
           ['mz', 'Manzaneras', t.mz[0], t.mz[1], '#7b4fa0'],
           ['pt', 'Promotores', t.pro[0], t.pro[1], '#009a44'],
           ['pv', 'Promovidos', t.pv[0], t.pv[1], '#e8a200'],
@@ -463,7 +463,7 @@ function rEst() {
       '%</b><span>de la meta</span></div></div>' +
       pyrBar(
         [
-          ['sc', 'Seccional', hv.sc, 1, '#1d4f9c'],
+          ['sc', 'Seccional', hv.sc, 1, '#c8102e'],
           ['mz', 'Manzaneras', hv.mz, n.mz, '#7b4fa0'],
           ['pt', 'Promotores', hv.pt, n.pt, '#009a44'],
           ['pv', 'Promovidos', hv.pv, n.pv, '#e8a200'],

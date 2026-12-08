@@ -27,7 +27,7 @@ function rAv() {
   let vt, vc, vs;
   if (pre) {
     vt = 'Arranca el 5 de abril';
-    vc = '#1d4f9c';
+    vc = '#c8102e';
     vs = DAYS.length + ' recorridos planeados · meta de ' + fmt(meta) + ' votos por sumar';
   } else if (diff >= 0) {
     vt = post ? 'Campaña terminada' : 'Vamos al día';
@@ -385,7 +385,7 @@ function avMapa(visited, todo) {
       cx.toFixed(1) +
       '" cy="' +
       cy.toFixed(1) +
-      '" r="11" fill="#1d4f9c" stroke="#fff" stroke-width="2.5"/><text x="' +
+      '" r="11" fill="#c8102e" stroke="#fff" stroke-width="2.5"/><text x="' +
       cx.toFixed(1) +
       '" y="' +
       (cy + 4).toFixed(1) +
@@ -393,5 +393,5 @@ function avMapa(visited, todo) {
       (i + 1) +
       '</text>';
   });
-  return h + '</svg><div class="vzleg"><span><i style="background:#1a9d2b99"></i>Recorrida</span><span><i style="background:#1d4f9c;border-radius:50%"></i>Siguientes con más votos por sumar</span></div></div>';
+  return h + '</svg><div class="vzleg"><span><i style="background:#1a9d2b99"></i>Recorrida</span><span><i style="background:#c8102e;border-radius:50%"></i>Siguientes con más votos por sumar</span></div></div>';
 }

@@ -78,7 +78,7 @@ function vRuta(d, w) {
   const step = Math.max(1, Math.floor(C.length / 120));
   const pts = C.filter((_, i) => i % step === 0 || i === C.length - 1).map(P);
   const o = dd(d),
-    col = o.done ? '#1a9d2b' : '#1d4f9c';
+    col = o.done ? '#1a9d2b' : '#c8102e';
   return (
     '<svg class="vruta" width="' +
     w +
@@ -131,7 +131,7 @@ function vHoy() {
     vRing(done / DAYS.length, '#1a9d2b', done, 'de ' + DAYS.length, 68) +
     '<span>recorridos</span></button>' +
     '<button class="vh2" data-go="av">' +
-    vRing(V.fav / Math.max(1, V.meta), '#1d4f9c', vPc(V.fav, V.meta) + '%', fmt(V.fav), 68) +
+    vRing(V.fav / Math.max(1, V.meta), '#c8102e', vPc(V.fav, V.meta) + '%', fmt(V.fav), 68) +
     '<span>votos a favor de la meta</span></button>';
   (g || panel.firstChild) && (g ? g.after(hero) : panel.prepend(hero));
   hero.querySelectorAll('[data-go]').forEach(
@@ -178,7 +178,7 @@ function vAv() {
   const box = document.createElement('div');
   box.className = 'vzonas';
   box.innerHTML =
-    '<h2>Avance por zona</h2><div class="vzleg"><span><i style="background:#1a9d2b"></i>Secciones recorridas</span><span><i style="background:#1d4f9c"></i>Votos a favor de la meta</span></div>' +
+    '<h2>Avance por zona</h2><div class="vzleg"><span><i style="background:#1a9d2b"></i>Secciones recorridas</span><span><i style="background:#c8102e"></i>Votos a favor de la meta</span></div>' +
     Z.map(
       (z) =>
         '<div class="vz"><b>' +
@@ -191,7 +191,7 @@ function vAv() {
         z.t +
         '</em></div><div class="vzb"><div class="bar"><i style="width:' +
         vPc(z.fav, z.meta) +
-        '%;background:#1d4f9c"></i></div><em>' +
+        '%;background:#c8102e"></i></div><em>' +
         vPc(z.fav, z.meta) +
         '%</em></div></div>',
     ).join('') +
@@ -312,7 +312,7 @@ function vDD() {
   const live = /en vivo/.test(h2.textContent);
   const W = 330,
     G = vProj(W, 10);
-  const COL = { n: '#a3a9b0', i: '#1a9d2b', a: '#1d4f9c', w: '#f29900', g: '#d93025', h: '#f2c200' };
+  const COL = { n: '#a3a9b0', i: '#1a9d2b', a: '#c8102e', w: '#f29900', g: '#d93025', h: '#f2c200' };
   const ahora = Date.now();
   let dots = '';
   CASL.forEach((c) => {

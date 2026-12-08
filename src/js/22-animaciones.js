@@ -21,7 +21,7 @@ function aniCount(el) {
     put = (v) => (node.nodeValue = m[1] + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + m[3]);
   put(0);
   const step = (now) => {
-    const k = Math.min(1, (now - t0) / dur),
+    const k = Math.max(0, Math.min(1, (now - t0) / dur)),
       e = 1 - Math.pow(1 - k, 3);
     put(to * e);
     if (k < 1) requestAnimationFrame(step);

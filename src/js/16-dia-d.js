@@ -19,7 +19,7 @@ const DDP0 = [
 ];
 if (!S.dd.cfg.p) S.dd.cfg.p = DDP0.map((a) => ({ k: a[0], n: a[1], b: a[2] }));
 const BLOC = {
-  d: ['David (coalición)', '#1d4f9c'],
+  d: ['David (coalición)', '#c8102e'],
   m: ['Morena y aliados', '#a1252b'],
   c: ['MC', '#f08a1d'],
   x: ['Otros y nulos', '#9e9e9e'],
@@ -1076,7 +1076,7 @@ function rDD() {
     if (!live)
       h +=
         '<div class="ddhero pre">' +
-        ring(named / r.cas, '#1d4f9c', pc(named, r.cas) + '%', 'con rep.') +
+        ring(named / r.cas, '#c8102e', pc(named, r.cas) + '%', 'con rep.') +
         '<div><b>' +
         (n > 0 ? 'Faltan ' + n + ' día' + (n === 1 ? '' : 's') : 'La jornada terminó') +
         '</b><span>' +
@@ -1095,7 +1095,7 @@ function rDD() {
       h +=
         '<div class="ddhero live">' +
         (ph
-          ? ring(r.act / r.cas, '#1d4f9c', pc(r.act, r.cas) + '%', 'actas')
+          ? ring(r.act / r.cas, '#c8102e', pc(r.act, r.cas) + '%', 'actas')
           : ring(r.inst / r.cas, '#1a9d2b', pc(r.inst, r.cas) + '%', 'instaladas')) +
         '<div><b>' +
         (isD ? 'Jornada en curso' : 'Simulacro') +
@@ -1268,7 +1268,7 @@ function rDD() {
           zr.cas +
           '</b></div><div class="ddzb"><span>Actas</span><div class="obar"><i style="width:' +
           pc(zr.act, zr.cas) +
-          '%;background:#1d4f9c"></i></div><b>' +
+          '%;background:#c8102e"></i></div><b>' +
           zr.act +
           '/' +
           zr.cas +
@@ -1470,7 +1470,7 @@ function rDD() {
       CASL.length +
       '</span></span></div><div class="obar"><i style="width:' +
       Math.round((100 * named) / CASL.length) +
-      '%;background:#1d4f9c"></i></div><div class="mut">Llena la plantilla en Excel y pégala aquí; no hace falta capturar casilla por casilla.</div><div class="row" style="margin-top:6px"><button class="btn sec sm" id="rtpl">' +
+      '%;background:#c8102e"></i></div><div class="mut">Llena la plantilla en Excel y pégala aquí; no hace falta capturar casilla por casilla.</div><div class="row" style="margin-top:6px"><button class="btn sec sm" id="rtpl">' +
       svgIc('excel') +
       ' Plantilla</button><button class="btn sec sm" id="rpaste">' +
       svgIc('clip') +

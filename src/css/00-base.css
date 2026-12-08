@@ -4,7 +4,7 @@
   --mut: #5f6368;
   --card: #fff;
   --line: #e1e3e8;
-  --b: #1d4f9c;
+  --b: #c8102e;
   --mapbg: #f3efe6;
   --ok: #009a44;
   --org: #009a44;
@@ -233,7 +233,7 @@ textarea {
   cursor: pointer;
 }
 .item.sel {
-  background: #1d4f9c14;
+  background: #c8102e14;
 }
 .item .t {
   font-weight: 700;
@@ -424,7 +424,7 @@ textarea {
 }
 .type button.on {
   border-color: var(--b);
-  background: #1d4f9c18;
+  background: #c8102e18;
   font-weight: 700;
 }
 #modal {
@@ -677,7 +677,7 @@ body.street #nav {
   right: 10px;
   top: calc(env(safe-area-inset-top, 0px) + 10px);
   z-index: 8;
-  background: #1d4f9c;
+  background: #c8102e;
   color: #fff;
   border-radius: 16px;
   padding: 12px 14px;
@@ -1247,16 +1247,16 @@ body.street #dvbot {
 }
 
 :root {
-  --acc: #1d4f9c;
-  --accbg: #1d4f9c14;
+  --acc: #c8102e;
+  --accbg: #c8102e14;
 }
 #grab {
   display: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.hc) {
-    --acc: #8fb3ff;
-    --accbg: #8fb3ff22;
+    --acc: #ff9aa8;
+    --accbg: #ff9aa822;
     --bg: #000;
     --card: #1c1c1e;
     --line: #2c2c2e;

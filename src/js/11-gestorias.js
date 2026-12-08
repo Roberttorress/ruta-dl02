@@ -997,7 +997,7 @@ function cqLoc() {
         (q[1] - 50).toFixed(1) +
         ' 140 100" aria-hidden="true">' +
         Object.keys(SB)
-          .map((k) => '<path d="' + G.path(SB[k].rings[0]) + '" fill="' + (s && +k === +s.s ? '#1d4f9c66' : 'var(--cqm,#d3d9e0)') + '" stroke="var(--card)" stroke-width="1.2"/>')
+          .map((k) => '<path d="' + G.path(SB[k].rings[0]) + '" fill="' + (s && +k === +s.s ? '#c8102e66' : 'var(--cqm,#d3d9e0)') + '" stroke="var(--card)" stroke-width="1.2"/>')
           .join('') +
         '<circle cx="' +
         q[0].toFixed(1) +
@@ -1392,7 +1392,7 @@ function openPet(c) {
           ' WhatsApp</a></div>'
         : '') +
       '<div class="sgpeople"><div>' +
-      sgAv(c.by, '#1d4f9c') +
+      sgAv(c.by, '#c8102e') +
       '<span>Recibió</span><b>' +
       esc(c.by || '—') +
       '</b><em>' +
@@ -1446,7 +1446,7 @@ function openPet(c) {
       '</summary><div class="sgtl">' +
       L.map((s) => {
         const t = SGT.find((x) => x[0] === s.tipo);
-        const col = s.tipo === 'et' ? ETC[s.et] : s.tipo === 'alta' ? '#1d4f9c' : '#5f6368';
+        const col = s.tipo === 'et' ? ETC[s.et] : s.tipo === 'alta' ? '#c8102e' : '#5f6368';
         const ttl = s.tipo === 'alta' ? 'Registrada' : s.tipo === 'et' ? ETN[s.et] : t ? t[1] : 'Nota';
         return (
           '<div class="sgi" style="--c:' +

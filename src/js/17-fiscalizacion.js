@@ -906,7 +906,7 @@ function rAg() {
               esc((GCAT[c] || c).replace(/\s*\(.*\)/, '')) +
               '</span><div class="obar"><i style="width:' +
               Math.round((100 * bc[c]) / mx) +
-              '%;background:#1d4f9c"></i></div><b>' +
+              '%;background:#c8102e"></i></div><b>' +
               money(bc[c]).replace(/\.\d\d$/, '') +
               '</b></div>',
           )
@@ -1257,7 +1257,7 @@ function evOpen(id) {
         (g) =>
           '<div class="fzrow fzg2" data-g="' +
           g.id +
-          '" style="--c:#1d4f9c"><div class="fzm"><b>' +
+          '" style="--c:#c8102e"><div class="fzm"><b>' +
           money(g.m) +
           ' <small>' +
           esc(g.con) +

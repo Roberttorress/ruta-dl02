@@ -289,7 +289,7 @@ function dvBrief() {
     .join('');
   const R = [];
   if (D.rv) R.push(['av', D.done / DAYS.length, '#1a9d2b', D.done, 'de ' + DAYS.length, 'recorridos']);
-  if (can('avance')) R.push(['av', D.meta ? D.fav / D.meta : 0, '#1d4f9c', pc(D.fav, D.meta) + '%', fmt(D.fav), 'votos a favor']);
+  if (can('avance')) R.push(['av', D.meta ? D.fav / D.meta : 0, '#c8102e', pc(D.fav, D.meta) + '%', fmt(D.fav), 'votos a favor']);
   if (D.est) R.push(['est', D.est[1] ? D.est[0] / D.est[1] : 0, '#7b4fa0', pc(D.est[0], D.est[1]) + '%', D.est[0] + '/' + D.est[1], 'estructura']);
   const rings = R.length
     ? '<div class="dvrings">' + R.map((r) => '<button data-go="' + r[0] + '">' + vRing(r[1], r[2], r[3], r[4], 62) + '<span>' + r[5] + '</span></button>').join('') + '</div>'
@@ -410,7 +410,7 @@ function dvBrief() {
   }
   const B = [];
   if (D.rv) B.push(['av', 'Recorridos', D.done, DAYS.length, '#1a9d2b']);
-  if (can('avance')) B.push(['av', 'A favor identificados', D.fav, D.meta, '#1d4f9c']);
+  if (can('avance')) B.push(['av', 'A favor identificados', D.fav, D.meta, '#c8102e']);
   if (D.est) B.push(['est', 'Estructura cubierta', D.est[0], D.est[1], '#7b4fa0']);
   if (B.length)
     V +=

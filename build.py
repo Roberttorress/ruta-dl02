@@ -76,13 +76,13 @@ def main():
     open(SITIO + 'app.css', 'w', encoding='utf-8').write(css)
     open(SITIO + 'data.js', 'w', encoding='utf-8').write(data)
     open(SITIO + 'index.html', 'w', encoding='utf-8').write(html)
-    open(SITIO + 'manifest.webmanifest', 'w', encoding='utf-8').write(J({'name': 'DL02', 'short_name': 'DL02', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'any', 'background_color': '#1d4f9c', 'theme_color': '#000000',
+    open(SITIO + 'manifest.webmanifest', 'w', encoding='utf-8').write(J({'name': 'DL02', 'short_name': 'DL02', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'any', 'background_color': '#c8102e', 'theme_color': '#000000',
         'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}]}))
     open(SITIO + 'sw.js', 'w', encoding='utf-8').write(lee(SRC + 'sw.js').replace('__BUILD__', build))
     try:
         from PIL import Image, ImageDraw, ImageFont
         for sz in (180, 192, 512):
-            im = Image.new('RGB', (sz, sz), '#1d4f9c'); d = ImageDraw.Draw(im)
+            im = Image.new('RGB', (sz, sz), '#c8102e'); d = ImageDraw.Draw(im)
             try: f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(sz * .3))
             except Exception: f = ImageFont.load_default()
             d.rounded_rectangle([sz * .12, sz * .62, sz * .88, sz * .7], radius=sz * .04, fill='#f08a1d')

@@ -1184,7 +1184,7 @@
   width: 24px;
   height: 24px;
   border-radius: 12px;
-  background: #1d4f9c;
+  background: #c8102e;
   color: #fff;
   font-size: 12px;
   font-weight: 800;
@@ -1756,7 +1756,7 @@ nav button:active {
   transform: rotate(-90deg);
 }
 .pyn.lv0 {
-  --lc: #1d4f9c;
+  --lc: #c8102e;
 }
 .pyn.lv1 {
   --lc: #7b4fa0;

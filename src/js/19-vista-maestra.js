@@ -162,7 +162,7 @@ function mvRender() {
       '</span></button><button type="button" class="vh2">' +
       vRing(done / DAYS.length, '#1a9d2b', done, 'de ' + DAYS.length, 68) +
       '<span>recorridos</span></button><button type="button" class="vh2">' +
-      vRing(V.fav / Math.max(1, V.meta), '#1d4f9c', vPc(V.fav, V.meta) + '%', fmt(V.fav), 68) +
+      vRing(V.fav / Math.max(1, V.meta), '#c8102e', vPc(V.fav, V.meta) + '%', fmt(V.fav), 68) +
       '<span>votos a favor de la meta</span></button></div>' +
       '<div class="avv" style="--c:' +
       avv[0] +
@@ -174,7 +174,7 @@ function mvRender() {
     /* zonas, como en Avance */
     const RT = S.tally.filter((x) => !x.test && x.r === 'fav');
     const zon =
-      '<div class="vzleg"><span><i style="background:#1a9d2b"></i>Secciones recorridas</span><span><i style="background:#1d4f9c"></i>Votos a favor de la meta</span></div>' +
+      '<div class="vzleg"><span><i style="background:#1a9d2b"></i>Secciones recorridas</span><span><i style="background:#c8102e"></i>Votos a favor de la meta</span></div>' +
       ZN.map((z) => {
         const v = z.secs.filter((s) => vis.has(s)).length,
           meta = z.secs.reduce((a, s) => a + (SB[s].delta || 0), 0),
@@ -190,7 +190,7 @@ function mvRender() {
           z.secs.length +
           '</em></div><div class="vzb"><div class="bar"><i style="width:' +
           vPc(fav, meta) +
-          '%;background:#1d4f9c"></i></div><em>' +
+          '%;background:#c8102e"></i></div><em>' +
           vPc(fav, meta) +
           '%</em></div></div>'
         );

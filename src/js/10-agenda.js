@@ -86,9 +86,9 @@ let agDay = null;
 const AGT = {
   rec: ['walk', '#009a44'],
   merc: ['cart', '#009a44'],
-  reu: ['home', '#1d4f9c'],
-  mit: ['mega', '#1d4f9c'],
-  pri: ['handshake', '#1d4f9c'],
+  reu: ['home', '#c8102e'],
+  mit: ['mega', '#c8102e'],
+  pri: ['handshake', '#c8102e'],
   med: ['mic', '#7b4fa0'],
   deb: ['scale', '#7b4fa0'],
   cie: ['star', '#ce1126'],

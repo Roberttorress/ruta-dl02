@@ -23,7 +23,7 @@ body.repmode #panel {
   display: flex;
   gap: 12px;
   align-items: center;
-  background: #1d4f9c;
+  background: #c8102e;
   color: #fff;
   border-radius: 18px;
   padding: 14px;
@@ -267,7 +267,7 @@ body.repmode #panel {
   background: #1a9d2b;
 }
 .ka {
-  background: #1d4f9c;
+  background: #c8102e;
 }
 .kw {
   background: #f29900;
@@ -531,7 +531,7 @@ body.repmode #panel {
   color: #1a9d2b;
 }
 .ddic .ac {
-  color: #1d4f9c;
+  color: #c8102e;
 }
 .ddic .ic {
   width: 16px;
