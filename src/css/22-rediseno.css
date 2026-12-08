@@ -1901,3 +1901,217 @@ nav button:active {
   font-size: 12px;
   margin-top: 6px;
 }
+
+/* ================= Estructura nueva ================= */
+.pyl {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c) 30%, var(--card));
+  color: var(--fg);
+}
+.pyl::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--p);
+  background: var(--c);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pyl > * {
+  position: relative;
+}
+.pyl b small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.pyl {
+  color: color-mix(in srgb, var(--c) 70%, #000);
+}
+.pyl.full {
+  color: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  .pyl {
+    color: #fff;
+  }
+}
+.oslot > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  flex: 1;
+}
+.oslot .orole,
+.oslot .oname,
+.oslot .osub {
+  display: block;
+}
+button.oslot {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  cursor: pointer;
+}
+.otot {
+  text-align: center;
+  font-size: 14px;
+  color: var(--mut);
+  margin: -4px 0 12px;
+}
+.otot b {
+  color: var(--fg);
+}
+.osrch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 12px;
+  margin-bottom: 10px;
+}
+.osrch .ic {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+  margin: 0;
+}
+.osrch input {
+  flex: 1;
+  border: 0 !important;
+  background: none !important;
+  margin: 0 !important;
+  padding: 12px 0 !important;
+  box-shadow: none !important;
+}
+.ohc {
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+  color: var(--fg);
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--c) 55%, transparent);
+}
+.ohc::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: var(--p);
+  background: var(--c);
+}
+.ohc b {
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.ohc i {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--c);
+}
+.ohc.on {
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+  color: var(--fg);
+}
+.olate {
+  padding: 4px 12px;
+}
+.olr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 9px 0;
+  font: inherit;
+  color: var(--fg);
+  cursor: pointer;
+}
+.olr:last-child {
+  border-bottom: 0;
+}
+.olr > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.olr b {
+  display: block;
+  font-size: 15px;
+}
+.olr em {
+  display: block;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olr > .ic {
+  width: 16px;
+  height: 16px;
+  color: var(--mut);
+}
+.olp {
+  flex: none;
+  min-width: 48px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.olt {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mut);
+  background: var(--line);
+  border-radius: 7px;
+  padding: 3px 7px;
+}
+.oh3 {
+  font-size: 15px;
+  margin: 14px 0 6px;
+}
+.ocz {
+  margin: 4px 0 6px;
+  font-size: 15px;
+  text-align: center;
+  width: 100%;
+}
+.pyed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: var(--accbg);
+  color: var(--b);
+  font: 700 12.5px system-ui, sans-serif;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.pyed .ic {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.pyv small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mut);
+}

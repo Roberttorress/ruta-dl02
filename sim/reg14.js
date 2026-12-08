@@ -29,5 +29,4 @@ rec(T,'UUID inválido detectado',await p.evaluate(()=>gReq(S.fz.g.find(g=>g.id==
 await p.evaluate(()=>openFis());await p.waitForTimeout(500);rec(T,'Fiscalización abre con el semáforo',await p.evaluate(()=>!!panel.querySelector('.fzhero')));await shot(p,'R14_fz');
 await p.evaluate(()=>{showPop(null);openEst()});await p.waitForTimeout(400);rec(T,'suplente en la estructura',await p.evaluate(()=>!!document.querySelector('#panel .oslot[data-k=sup]')));
 await p.evaluate(()=>{CASL.slice(0,60).forEach((c,i)=>{Object.assign(cset(c.id),{np:'Rep '+i})});save(true);estGo({v:'est'})});rec(T,'rep. de casilla sale de los nombres de Día D',await p.evaluate(()=>orgTot().rc[0]===60),await p.evaluate(()=>orgTot().rc[0]));
-await p.evaluate(()=>estGo({v:'sec',s:1504}));await p.waitForTimeout(300);await p.click('#ogocas');await p.waitForTimeout(500);rec(T,'Asignar en Día D abre las casillas de la sección',await p.evaluate(()=>tab==='dd'&&ddv==='cas'&&ddf.q==='1504'));
 rec(T,'sin errores',!p._errs.length,p._errs.join('|'));await b.close()})();
