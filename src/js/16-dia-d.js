@@ -1804,6 +1804,23 @@ function ddEditor(box, id, mode) {
         svgIc('map') +
         '<small>Cómo llegar</small></a></div>'
       : '') +
+    (typeof caOf === 'function' && caOf(c.s) && caOf(c.s).dir
+      ? '<div class="ddplace ddca">' +
+        svgIc('home') +
+        '<div><b>Casa Amiga de la sección</b><span>' +
+        esc(caOf(c.s).dir + (caOf(c.s).ref ? ' · ' + caOf(c.s).ref : '')) +
+        '</span></div>' +
+        (caOf(c.s).lon != null
+          ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' +
+            caOf(c.s).lat +
+            ',' +
+            caOf(c.s).lon +
+            '">' +
+            svgIc('map') +
+            '<small>Cómo llegar</small></a>'
+          : '') +
+        '</div>'
+      : '') +
     sec(
       'inst',
       'clock',

@@ -6,6 +6,10 @@
 const ORG = _D.org || { zones: [], cas: {} };
 S.org = S.org || { p: {}, c: {} };
 S.org.mz = S.org.mz || {};
+/* Casa Amiga: una por sección, donde se reúnen estructura y manzaneras el día de la elección */
+S.org.ca = S.org.ca || {};
+const caOf = (s) => S.org.ca['s' + s] || null,
+  caN = () => Object.values(SB).filter((x) => caOf(x.s) && caOf(x.s).dir).length;
 const AREAS = [
   ['cg', 'Coordinación general', 'Operación diaria y enlace con el partido'],
   ['a_ter', 'Territorio', 'Zonas, seccionales y su pirámide'],
@@ -163,6 +167,8 @@ function orgCsv() {
         h = secHave(s),
         sc = P('s' + s);
       rows.push(['Territorio', 'Zona ' + (z.i + 1), pad(s), 'Seccional', sc.n || '', sc.t || '', sc.dir || '', h.tot + ' votos', n.V]);
+      const ca = caOf(s);
+      if (ca && ca.dir) rows.push(['Territorio', 'Zona ' + (z.i + 1), pad(s), 'Casa Amiga' + (ca.ref ? ' · ' + ca.ref : ''), ca.resp || '', ca.t || '', ca.dir, '', '']);
       mzOf(s).forEach((m) => {
         rows.push(['Territorio', 'Zona ' + (z.i + 1), pad(s), 'Manzanera', m.n || '', m.t || '', m.dir || '', ptOf(m).filter((x) => !x.x).length + ' promotores', 10]);
         ptOf(m).forEach((p) =>
@@ -317,7 +323,13 @@ function rEst() {
       fmt(t.tot[1]) +
       '</b> de meta · ' +
       vPc(t.tot[0], t.tot[1]) +
-      '%</div>' +
+      '%</div><div class="otot">' +
+      svgIc('home') +
+      ' <b>' +
+      caN() +
+      '</b> de ' +
+      Object.keys(SB).length +
+      ' Casas Amigas registradas</div>' +
       '<div class="osrch">' +
       svgIc('search') +
       '<input id="oq" type="search" placeholder="Buscar nombre, teléfono o sección" value="' +
@@ -461,6 +473,7 @@ function rEst() {
       '">' +
       secPct(s) +
       '%</b><span>de la meta</span></div></div>' +
+      caCard(s, R) +
       pyrBar(
         [
           ['sc', 'Seccional', hv.sc, 1, '#c8102e'],
@@ -693,8 +706,10 @@ function bindEst() {
         Object.values(SB).forEach((x) => {
           if (R && R.s && R.s !== x.s) return;
           if (pad(x.s).includes(t) || (x.col || '').toLowerCase().includes(t)) out.push(['Sección', pad(x.s) + ' · ' + (x.col || '').split(',')[0], x.s, '']);
-          const sc = op('s' + x.s);
+          const sc = op('s' + x.s),
+            ca = caOf(x.s);
           if (hit(sc)) out.push(['Seccional', sc.n, x.s, '']);
+          if (ca && (hit({ n: ca.resp, t: ca.t, dir: ca.dir }) || (ca.ref || '').toLowerCase().includes(t))) out.push(['Casa Amiga', ca.dir, x.s, '']);
           mzOf(x.s).forEach((m) => {
             if (hit(m)) out.push(['Manzanera', m.n, x.s, m.id]);
             ptOf(m).forEach((p) => {
@@ -773,6 +788,65 @@ function bindEst() {
         return;
       }
       casaPick(b.dataset.casa);
+    }),
+  );
+  q('[data-ca]', (b) =>
+    (b.onclick = () => {
+      const a = b.dataset.ca;
+      if (a === 'edit') keep(() => (estv.caEd = true));
+      else if (a === 'cancel') keep(() => (estv.caEd = false));
+      else if (a === 'save' || a === 'pick') {
+        const prev = caOf(s) || {},
+          d = {
+            dir: $('ca_dir').value.trim(),
+            ref: $('ca_ref').value.trim(),
+            resp: $('ca_resp').value.trim(),
+            t: $('ca_t').value.trim(),
+            ok: $('ca_ok').checked,
+            lon: prev.lon,
+            lat: prev.lat,
+          };
+        if (!d.dir) {
+          toast('Escribe la dirección de la Casa Amiga');
+          return;
+        }
+        S.org.ca['s' + s] = d;
+        save(true);
+        if (a === 'pick') {
+          const x = SB[s],
+            st = prev.lon != null ? [prev.lon, prev.lat] : x && x.rings ? x.rings[0][0] : null;
+          pickOnMap(
+            (p) => {
+              d.lon = p[0];
+              d.lat = p[1];
+              save(true);
+              toast('Casa Amiga ubicada en el mapa');
+              openEst({ v: 'sec', s, caEd: false });
+            },
+            () => openEst({ v: 'sec', s, caEd: true }),
+            st,
+          );
+          return;
+        }
+        toast('Casa Amiga guardada');
+        keep(() => (estv.caEd = false));
+      } else if (a === 'del') {
+        if (!confirm('¿Quitar la Casa Amiga de esta sección?')) return;
+        delete S.org.ca['s' + s];
+        save(true);
+        keep(() => (estv.caEd = false));
+      } else if (a === 'map') {
+        const c = caOf(s);
+        S.prefs.caL = true;
+        save();
+        try {
+          __sheet('min');
+        } catch (e) {}
+        view.lon = c.lon;
+        view.lat = c.lat;
+        view.z = Math.max(view.z, 16.5);
+        reqDraw();
+      }
     }),
   );
   if (v !== 'sec') return;
@@ -894,5 +968,66 @@ function casaPick(k) {
       openEst(estv);
     },
     () => openEst(estv),
+  );
+}
+
+/* tarjeta de la Casa Amiga de la sección */
+function caCard(s, R) {
+  const c = caOf(s),
+    canEd = !R || !R.m;
+  if (estv.caEd && canEd)
+    return (
+      '<div class="card cacard caed"><div class="cah">' +
+      svgIc('home') +
+      '<b>Casa Amiga</b><span class="mut">Donde se reúne la estructura el día de la elección</span></div>' +
+      '<input id="ca_dir" placeholder="Calle y número, colonia" value="' +
+      esc((c && c.dir) || '') +
+      '"><input id="ca_ref" placeholder="Referencia (ej. portón verde, frente a la primaria)" value="' +
+      esc((c && c.ref) || '') +
+      '"><div class="cq2"><input id="ca_resp" placeholder="Quién la presta / responsable" value="' +
+      esc((c && c.resp) || '') +
+      '"><input id="ca_t" type="tel" inputmode="tel" placeholder="Teléfono" value="' +
+      esc((c && c.t) || '') +
+      '"></div><label class="sw"><input type="checkbox" id="ca_ok"' +
+      (c && c.ok ? ' checked' : '') +
+      '> La persona que la presta dio permiso de usarla y anotarla</label><div class="row"><button class="btn sm" data-ca="save">Guardar</button><button class="btn sec sm" data-ca="pick">' +
+      svgIc('pin') +
+      (c && c.lon != null ? ' Mover' : ' Ubicar') +
+      '</button><button class="btn sec sm" data-ca="cancel">Cancelar</button></div>' +
+      (c ? '<button class="sglink" data-ca="del">Quitar Casa Amiga</button>' : '') +
+      '</div>'
+    );
+  if (!c || !c.dir)
+    return canEd
+      ? '<button class="card cacard caempty" data-ca="edit">' + svgIc('home') + '<span><b>Casa Amiga</b><em>Sin registrar · toca para agregar dónde se reúnen el día de la elección</em></span>' + svgIc('plus') + '</button>'
+      : '';
+  const tl = String(c.t || '')
+    .replace(/\D/g, '')
+    .slice(-10);
+  return (
+    '<div class="card cacard"><div class="cah">' +
+    svgIc('home') +
+    '<b>Casa Amiga</b>' +
+    (c.lon != null ? '<span class="cabadge">En el mapa</span>' : '<span class="cabadge no">Sin ubicar</span>') +
+    '</div><div class="cadir">' +
+    esc(c.dir) +
+    '</div>' +
+    (c.ref ? '<div class="mut caref">' + esc(c.ref) + '</div>' : '') +
+    (c.resp ? '<div class="mut caref">Responsable: <b>' + esc(c.resp) + '</b>' + (c.t ? ' · ' + esc(c.t) : '') + '</div>' : '') +
+    '<div class="pyacts">' +
+    (c.lon != null
+      ? '<button class="pyed" data-ca="map">' +
+        svgIc('map') +
+        ' Ver en el mapa</button><a class="pyed" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' +
+        c.lat +
+        ',' +
+        c.lon +
+        '">' +
+        svgIc('route') +
+        ' Cómo llegar</a>'
+      : '') +
+    (tl ? '<a href="tel:' + tl + '" aria-label="Llamar">' + svgIc('phone') + '</a><a href="https://wa.me/52' + tl + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + svgIc('msg') + '</a>' : '') +
+    (canEd ? '<button class="pyed" data-ca="edit">' + svgIc('pencil') + ' Editar</button>' : '') +
+    '</div></div>'
   );
 }

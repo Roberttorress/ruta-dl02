@@ -2115,3 +2115,117 @@ button.oslot {
   font-weight: 500;
   color: var(--mut);
 }
+
+/* ================= Casa Amiga ================= */
+.cacard {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-left: 4px solid #c8102e;
+  font: inherit;
+  color: var(--fg);
+}
+.cah {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.cah .ic {
+  width: 20px;
+  height: 20px;
+  color: #c8102e;
+  margin: 0;
+}
+.cah b {
+  font-size: 16px;
+}
+.cah .mut {
+  flex-basis: 100%;
+  font-size: 12.5px;
+}
+.cabadge {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #137333;
+  background: #e7f6ea;
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+.cabadge.no {
+  color: #9a6b00;
+  background: #fdf0d2;
+}
+.cadir {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.caref {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.cacard .pyacts {
+  margin: 10px 0 0;
+}
+.caempty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-style: dashed;
+  cursor: pointer;
+}
+.caempty > .ic:first-child {
+  width: 24px;
+  height: 24px;
+  color: #c8102e;
+}
+.caempty span {
+  flex: 1;
+}
+.caempty b {
+  display: block;
+  font-size: 15px;
+}
+.caempty em {
+  display: block;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.caempty > .ic:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+}
+.caed input:not([type='checkbox']) {
+  margin: 0 0 6px !important;
+}
+.caed .cq2 {
+  margin-bottom: 6px;
+}
+.caed .sw {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.caed .sglink {
+  display: block;
+  margin: 8px 0 0;
+  color: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  .cabadge {
+    background: #16301c;
+    color: #7bd389;
+  }
+  .cabadge.no {
+    background: #3a2f12;
+    color: #f2c200;
+  }
+}
+.ddca > .ic { color: #c8102e; }
+.cacard .pyed { white-space: nowrap; }
+.caed .row { flex-wrap: wrap; }

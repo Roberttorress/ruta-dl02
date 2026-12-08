@@ -431,6 +431,9 @@ function lyMenu() {
     '> Escuelas</label><label class="sw"><input type="checkbox" id="ly_h"' +
     (S.prefs.heatL ? ' checked' : '') +
     '> Mapa de calor de gestorías</label>' +
+    (can('estructura') || can('diad')
+      ? '<label class="sw"><input type="checkbox" id="ly_ca"' + (S.prefs.caL ? ' checked' : '') + '> Casas Amigas</label>'
+      : '') +
     (can('estructura')
       ? '<label class="sw"><input type="checkbox" id="ly_m"' + (S.prefs.manzL ? ' checked' : '') + '> Casas de seccionales y manzaneras</label>'
       : '') +
@@ -475,6 +478,13 @@ function lyMenu() {
     reqDraw();
     if (e.target.checked && !(S.bardas || []).length) toast('Todavía no hay bardas registradas');
   };
+  if ($('ly_ca'))
+    $('ly_ca').onchange = (e) => {
+      S.prefs.caL = e.target.checked;
+      save();
+      reqDraw();
+      if (e.target.checked) toast(caN() ? caN() + ' Casas Amigas registradas' : 'Todavía no hay Casas Amigas; se agregan en Estructura → sección');
+    };
   if ($('ly_m'))
     $('ly_m').onchange = (e) => {
       S.prefs.manzL = e.target.checked;
@@ -495,13 +505,19 @@ function drawPuntosExtra() {
     capas.push([L.filter((c) => c.tipo === 's'), '#7b4fa0', 'S']);
     capas.push([L.filter((c) => c.tipo !== 's'), '#006847', 'M']);
   }
+  if (S.prefs.caL && (can('estructura') || can('diad')))
+    capas.push([
+      Object.values(S.org.ca || {}).filter((c) => c && c.dir && c.lon != null),
+      '#c8102e',
+      'CA',
+    ]);
   capas.forEach(([lista, color, letra]) =>
     lista.forEach((g) => {
       if (g.lat == null || g.lon == null) return;
       const q = proj(g.lon, g.lat);
       if (q[0] < -20 || q[0] > W + 20 || q[1] < -20 || q[1] > H + 20) return;
       ctx.beginPath();
-      ctx.arc(q[0], q[1], 9, 0, 2 * Math.PI);
+      ctx.arc(q[0], q[1], letra.length > 1 ? 11 : 9, 0, 2 * Math.PI);
       ctx.fillStyle = color;
       ctx.fill();
       ctx.lineWidth = 2;
