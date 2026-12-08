@@ -1664,3 +1664,240 @@ nav button:active {
 .omzq {
   color: #b3261e !important;
 }
+
+/* ================= Pirámide de la sección ================= */
+.pyr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.pyl {
+  width: var(--w);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  padding: 9px 10px;
+  color: #fff;
+  background: var(--c);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+  font: inherit;
+  cursor: pointer;
+}
+.pyl:first-child {
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  border-radius: 4px 4px 0 0;
+}
+.pyl:last-child {
+  border-radius: 0 0 8px 8px;
+}
+.pyl b {
+  font-size: 20px;
+  font-weight: 800;
+}
+.pyl span {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.95;
+}
+.pyt {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 4px 10px;
+}
+.pyn {
+  position: relative;
+}
+.pyh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+.pyh > div {
+  flex: 1;
+  min-width: 0;
+}
+.pyh b {
+  display: block;
+  font-size: 15px;
+}
+.pyh .mut {
+  display: block;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pyh > em {
+  flex: none;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--lc) 14%, transparent);
+  color: var(--lc);
+}
+.pyh > .ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--mut);
+  transform: rotate(90deg);
+  transition: transform 0.25s ease;
+}
+.pyn.on > .pyh > .ic {
+  transform: rotate(-90deg);
+}
+.pyn.lv0 {
+  --lc: #1d4f9c;
+}
+.pyn.lv1 {
+  --lc: #7b4fa0;
+}
+.pyn.lv2 {
+  --lc: #009a44;
+}
+.pyn .oav {
+  background: var(--lc) !important;
+  color: #fff !important;
+}
+.pyk {
+  margin-left: 15px;
+  padding-left: 14px;
+  border-left: 2px solid color-mix(in srgb, var(--lc) 35%, transparent);
+  animation: lvIn 0.28s ease both;
+}
+.pyn + .pyn,
+.pyk > .pyn {
+  border-top: 1px solid var(--line);
+}
+.pyn.sinp .pyh b {
+  color: var(--mut);
+  font-weight: 600;
+}
+.pyacts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 6px;
+}
+.pyacts a {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pyacts .ic {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.pyacts .ocasa {
+  float: none;
+}
+.pydel {
+  border: 0;
+  background: none;
+  color: #b3261e;
+  font: 700 12.5px system-ui, sans-serif;
+  padding: 6px;
+  cursor: pointer;
+  margin-left: auto;
+}
+.pyv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+}
+.pyv i {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: color-mix(in srgb, #e8a200 20%, transparent);
+  color: #9a6b00;
+  font: 800 11px system-ui, sans-serif;
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pyv span {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.pyv em {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.pyv button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pyv .ic {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.pyadd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px dashed var(--line);
+  background: none;
+  color: var(--b);
+  font: 700 13px system-ui, sans-serif;
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin: 6px 0 8px;
+  cursor: pointer;
+}
+.pyadd .ic {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.pyf {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  margin: 6px 0 8px;
+  border-radius: 12px;
+  background: var(--accbg);
+}
+.pyf input:not([type='checkbox']) {
+  margin: 0 !important;
+}
+.pyf .sw {
+  font-size: 13px;
+}
+.pynote {
+  font-size: 12px;
+  margin-top: 6px;
+}

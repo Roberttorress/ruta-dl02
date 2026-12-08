@@ -300,7 +300,7 @@ function lyData() {
     SECS.forEach((x) => {
       const o = S.org.p['s' + x.s],
         need = prNeed(x.s),
-        pr = Math.min(oc('pr' + x.s), need);
+        pr = Math.min(prCount(x.s), need);
       if (!(o && o.n)) add(x.s, '#d93025', 0.5, 'sin', '');
       else if (need && pr / need < 0.5) add(x.s, '#f29900', 0.5, 'prom', pr + '/' + need);
       else add(x.s, '#1a9d2b', 0.5, 'ok', pr + '/' + need);

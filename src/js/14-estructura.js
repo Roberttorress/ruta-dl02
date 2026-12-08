@@ -5,9 +5,27 @@ S.org = S.org || { p: {}, c: {} };
 S.org.mz = S.org.mz || {};
 /* manzaneras de cada sección: nombre, teléfono y la manzana o calle que cubren (nunca la ubicación de su casa) */
 const mzOf = (s) => S.org.mz['s' + s] || [];
-/* promovidos de cada manzanera (nombre y teléfono, con su permiso) */
-const prOf = (m) => (m && m.pr) || [],
+/* pirámide de cada sección: seccional → manzaneras → promotores → promovidos */
+Object.values(S.org.mz).forEach((L) =>
+  L.forEach((m) => {
+    /* los promovidos que se capturaron directo en la manzanera pasan a "sin promotor" */
+    if (m.pr && m.pr.length) (m.pt = m.pt || []).push({ n: 'Sin promotor asignado', x: 1, pr: m.pr });
+    delete m.pr;
+  }),
+);
+const ptOf = (m) => (m && m.pt) || [],
+  pvOf = (p) => (p && p.pr) || [],
+  ptSec = (s) => mzOf(s).reduce((a, m) => a + ptOf(m).filter((p) => !p.x).length, 0),
+  prOf = (m) => ptOf(m).reduce((a, p) => a.concat(pvOf(p)), []),
   prSec = (s) => mzOf(s).reduce((a, m) => a + prOf(m).length, 0);
+/* promotores: los de la pirámide; si aún no hay, el contador anterior */
+function prCount(s) {
+  try {
+    return ptSec(s) || oc('pr' + s);
+  } catch (e) {
+    return +((S.org.c || {})['pr' + s]) || 0;
+  }
+}
 /* las casas de seccionales y manzaneras solo se guardan en el servidor seguro, con permiso y vistas solo por estructura */
 const casasOn = () => !!(window.SRV && window.SRV.casas);
 function casaBtn(k, nombre) {
@@ -64,7 +82,7 @@ function orgTot() {
       r.sec[1]++;
       if (has('s' + s)) r.sec[0]++;
       r.pro[1] += prNeed(s);
-      r.pro[0] += Math.min(oc('pr' + s), prNeed(s));
+      r.pro[0] += Math.min(prCount(s), prNeed(s));
       r.rc[1] += rcNeed(s);
       r.rc[0] += Math.min(oc('rc' + s), rcNeed(s));
     });
@@ -147,9 +165,12 @@ function orgCsv() {
         ]);
       z.secs.forEach((s) => {
         rows.push(['Seccion', z.n, pad(s), 'Coordinacion seccional', P('s' + s).n || '', P('s' + s).t || '', '', '']);
-        rows.push(['Seccion', z.n, pad(s), 'Promotores', '', '', oc('pr' + s), prNeed(s)]);
+        rows.push(['Seccion', z.n, pad(s), 'Promotores', '', '', prCount(s), prNeed(s)]);
         rows.push(['Seccion', z.n, pad(s), 'Representantes de casilla', '', '', oc('rc' + s), rcNeed(s)]);
-        mzOf(s).forEach((m) => rows.push(['Manzanera', z.n, pad(s), 'Manzanera' + (m.mz ? ' · ' + m.mz : ''), m.n || '', m.t || '', prOf(m).length, '']));
+        mzOf(s).forEach((m) => {
+          rows.push(['Manzanera', z.n, pad(s), 'Manzanera' + (m.mz ? ' · ' + m.mz : ''), m.n || '', m.t || '', ptOf(m).filter((x) => !x.x).length + ' promotores', '']);
+          ptOf(m).forEach((pt) => rows.push(['Promotor', z.n, pad(s), 'Promotor · ' + (m.n || ''), pt.x ? '' : pt.n || '', pt.t || '', pvOf(pt).length + ' promovidos', '']));
+        });
       });
     });
     shareFile(
@@ -344,7 +365,7 @@ function rEst() {
             p = op('s' + s),
             pn = prNeed(s),
             rn = rcNeed(s),
-            pr = Math.min(oc('pr' + s), pn),
+            pr = Math.min(prCount(s), pn),
             rc = Math.min(oc('rc' + s), rn);
           return (
             '<div class="item osec v2" data-s="' +
@@ -438,73 +459,7 @@ function rEst() {
           svgIc('msg') +
           ' WhatsApp</a></div>'
         : '') +
-      ctr('pr' + s, 'Promotores registrados', prNeed(s), 'Meta: 1 promotor por cada 10 votos de la meta') +
-      '<h2>Manzaneras <span class="mut">' +
-      mzOf(s).length +
-      ' · ' +
-      prSec(s) +
-      ' promovidos</span></h2><div class="omz">' +
-      (mzOf(s).length
-        ? mzOf(s)
-            .map((m, i) => {
-              const mt = String(m.t || '')
-                .replace(/\D/g, '')
-                .slice(-10),
-                P = prOf(m),
-                open = estv.mzo === i;
-              return (
-                '<div class="omzw' +
-                (open ? ' on' : '') +
-                '"><div class="omzi" data-mzo="' +
-                i +
-                '"><i class="oav sm">' +
-                esc(ini(m.n || '?')) +
-                '</i><div><b>' +
-                esc(m.n || 'Sin nombre') +
-                '</b><span class="mut">' +
-                esc(m.mz || 'Sin manzana anotada') +
-                ' · <b class="omzc">' +
-                P.length +
-                (P.length === 1 ? ' promovido' : ' promovidos') +
-                '</b></span></div>' +
-                (mt ? '<a href="tel:' + mt + '" aria-label="Llamar">' + svgIc('phone') + '</a><a href="https://wa.me/52' + mt + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + svgIc('msg') + '</a>' : '') +
-                svgIc('chev', open ? 'rot' : '') +
-                '</div>' +
-                (open
-                  ? '<div class="omzp">' +
-                    casaBtn('m' + s + '_' + i) +
-                    (P.length
-                      ? P.map(
-                          (x, j) =>
-                            '<div class="omzpi"><span>' +
-                            esc(x.n) +
-                            '</span><em>' +
-                            esc(x.t || '') +
-                            '</em><button data-prdel="' +
-                            i +
-                            '_' +
-                            j +
-                            '" aria-label="Quitar">' +
-                            svgIc('x') +
-                            '</button></div>',
-                        ).join('')
-                      : '<div class="mut">Aún no tiene promovidos.</div>') +
-                    '<div class="omzpf"><input id="pr_n" placeholder="Nombre del promovido" autocomplete="off"><input id="pr_t" type="tel" inputmode="tel" placeholder="Teléfono (opcional)" autocomplete="off"><label class="sw"><input type="checkbox" id="pr_ok"> Aceptó que guardemos su nombre y teléfono para la campaña</label><div class="row"><button class="btn sec sm" id="pr_add" data-i="' +
-                    i +
-                    '">' +
-                    svgIc('plus') +
-                    ' Agregar promovido</button><button class="btn sec sm omzq" data-mzdel="' +
-                    i +
-                    '">Quitar manzanera</button></div></div></div>'
-                  : '') +
-                '</div>'
-              );
-            })
-            .join('')
-        : '<div class="mut omz0">Aún no hay manzaneras en esta sección.</div>') +
-      '<div class="omzf"><input id="mz_n" placeholder="Nombre de la manzanera" autocomplete="off"><div class="cq2"><input id="mz_t" type="tel" inputmode="tel" placeholder="Teléfono" autocomplete="off"><input id="mz_m" placeholder="Manzana o calle que cubre" autocomplete="off"></div><button class="btn sec sm" id="mz_add">' +
-      svgIc('plus') +
-      ' Agregar manzanera</button><div class="mut omzn">Toca una manzanera para ver y agregar sus promovidos. Las casas se marcarán en el mapa cuando la app use el servidor seguro, con permiso de cada persona.</div></div></div>' +
+      pyrHtml(s, p) +
       '<h2>Representantes de casilla</h2><div class="card"><div class="row" style="justify-content:space-between"><span>' +
       casOf(s) +
       ' casillas × 2</span><b>' +
@@ -664,68 +619,7 @@ function bindEst() {
       toast('Guardado');
       estBack();
     };
-  const ma = $('mz_add');
-  if (ma)
-    ma.onclick = () => {
-      const n = $('mz_n').value.trim();
-      if (!n) {
-        toast('Escribe el nombre de la manzanera');
-        $('mz_n').focus();
-        return;
-      }
-      const k = 's' + estv.s;
-      (S.org.mz[k] = S.org.mz[k] || []).push({ n, t: $('mz_t').value.trim(), mz: $('mz_m').value.trim() });
-      save(true);
-      toast('Manzanera agregada');
-      rEst();
-    };
-  q(
-    '[data-mzo]',
-    (e) =>
-      (e.onclick = (ev) => {
-        if (ev.target.closest('a')) return;
-        const i = +e.dataset.mzo;
-        estv.mzo = estv.mzo === i ? null : i;
-        const y = panel.scrollTop;
-        rEst();
-        panel.scrollTop = y;
-      }),
-  );
-  const pa = $('pr_add');
-  if (pa)
-    pa.onclick = () => {
-      const n = $('pr_n').value.trim();
-      if (!n) {
-        toast('Escribe el nombre del promovido');
-        $('pr_n').focus();
-        return;
-      }
-      if (!$('pr_ok').checked) {
-        toast('Falta marcar que aceptó guardar sus datos');
-        return;
-      }
-      const m = mzOf(estv.s)[+pa.dataset.i];
-      (m.pr = m.pr || []).push({ n, t: $('pr_t').value.trim(), ok: Date.now() });
-      save(true);
-      toast('Promovido agregado');
-      const y = panel.scrollTop;
-      rEst();
-      panel.scrollTop = y;
-    };
-  q(
-    '[data-prdel]',
-    (b) =>
-      (b.onclick = () => {
-        const [i, j] = b.dataset.prdel.split('_').map(Number),
-          m = mzOf(estv.s)[i];
-        if (!m || !confirm('¿Quitar a ' + prOf(m)[j].n + '?')) return;
-        m.pr.splice(j, 1);
-        save(true);
-        const y = panel.scrollTop;
-        rEst();
-        panel.scrollTop = y;
-      }),
-  );
+  pyrBind();
   q(
     '.ocasa',
     (b) =>
@@ -736,22 +630,6 @@ function bindEst() {
           return;
         }
         casaPick(b.dataset.casa);
-      }),
-  );
-  q(
-    '[data-mzdel]',
-    (b) =>
-      (b.onclick = (ev) => {
-        ev.stopPropagation();
-        const k = 's' + estv.s,
-          L = S.org.mz[k] || [];
-        const m = L[+b.dataset.mzdel];
-        if (!m || !confirm('¿Quitar a ' + (m.n || 'esta manzanera') + '?')) return;
-        L.splice(+b.dataset.mzdel, 1);
-        estv.mzo = null;
-        if (!L.length) delete S.org.mz[k];
-        save(true);
-        rEst();
       }),
   );
   const dl = $('odel');
@@ -846,4 +724,240 @@ function casaPick(k) {
     },
     () => openEst(estv),
   );
+}
+
+/* ---------- pirámide de la sección ---------- */
+function pyrHtml(s, sc) {
+  const M = mzOf(s),
+    nPt = ptSec(s),
+    nPv = prSec(s),
+    need = prNeed(s),
+    o = estv.op || {},
+    ad = estv.ad || '';
+  /* la pirámide de arriba: cada nivel más ancho que el anterior */
+  const lv = [
+    ['sec', 'Seccional', sc && sc.n ? 1 : 0, '#1d4f9c', 1],
+    ['mz', 'Manzaneras', M.length, '#7b4fa0', 2],
+    ['pt', 'Promotores', nPt, '#009a44', 3],
+    ['pv', 'Promovidos', nPv, '#e8a200', 4],
+  ];
+  let h =
+    '<h2>Pirámide de la sección</h2><div class="pyr">' +
+    lv
+      .map(
+        (l) =>
+          '<button class="pyl" data-pyl="' +
+          l[0] +
+          '" style="--c:' +
+          l[3] +
+          ';--w:' +
+          (40 + l[4] * 15) +
+          '%"><b>' +
+          l[2] +
+          '</b><span>' +
+          l[1] +
+          (l[0] === 'pt' ? ' · meta ' + need : '') +
+          '</span></button>',
+      )
+      .join('') +
+    '</div>';
+  const form = (k, fields, btn, consent) =>
+    ad === k
+      ? '<div class="pyf" data-f="' +
+        k +
+        '">' +
+        fields.map((f) => '<input data-in="' + f[0] + '" placeholder="' + f[1] + '"' + (f[0] === 't' ? ' type="tel" inputmode="tel"' : '') + ' autocomplete="off">').join('') +
+        (consent ? '<label class="sw"><input type="checkbox" data-in="ok"> Aceptó que guardemos su nombre y teléfono para la campaña</label>' : '') +
+        '<div class="row"><button class="btn sm" data-save="' +
+        k +
+        '">Guardar</button><button class="btn sec sm" data-cancel="1">Cancelar</button></div></div>'
+      : '<button class="pyadd" data-add="' + k + '">' + svgIc('plus') + ' ' + btn + '</button>';
+  const tel = (t) => {
+    const d = String(t || '')
+      .replace(/\D/g, '')
+      .slice(-10);
+    return d ? '<a href="tel:' + d + '" aria-label="Llamar">' + svgIc('phone') + '</a><a href="https://wa.me/52' + d + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + svgIc('msg') + '</a>' : '';
+  };
+  const node = (k, cls, n, sub, count, open, kids, del) =>
+    '<div class="pyn ' +
+    cls +
+    (open ? ' on' : '') +
+    '"><div class="pyh" data-tg="' +
+    k +
+    '"><i class="oav sm">' +
+    esc(ini(n || '?')) +
+    '</i><div><b>' +
+    esc(n || 'Sin nombre') +
+    '</b><span class="mut">' +
+    sub +
+    '</span></div><em>' +
+    count +
+    '</em>' +
+    (del ? '' : '') +
+    svgIc('chev') +
+    '</div>' +
+    (open ? '<div class="pyk">' + kids + '</div>' : '') +
+    '</div>';
+  /* el árbol: seccional arriba; se abre nivel por nivel */
+  const rootOpen = o.root !== false;
+  h +=
+    '<div class="pyt"><div class="pyn lv0' +
+    (rootOpen ? ' on' : '') +
+    '"><div class="pyh" data-tg="root"><i class="oav sm">' +
+    (sc && sc.n ? esc(ini(sc.n)) : svgIc('plus')) +
+    '</i><div><b>' +
+    (sc && sc.n ? esc(sc.n) : 'Sin seccional') +
+    '</b><span class="mut">Seccional · ' +
+    M.length +
+    (M.length === 1 ? ' manzanera' : ' manzaneras') +
+    '</span></div>' +
+    casaBtn('s' + s) +
+    svgIc('chev') +
+    '</div>' +
+    (rootOpen
+      ? '<div class="pyk">' +
+        M.map((m, i) => {
+          const P = ptOf(m),
+            km = 'm' + i;
+          return node(
+            km,
+            'lv1',
+            m.n,
+            'Manzanera' + (m.mz ? ' · ' + esc(m.mz) : '') + (m.t ? ' · ' + esc(m.t) : ''),
+            P.filter((x) => !x.x).length + ' prom.',
+            o[km],
+            '<div class="pyacts">' +
+              tel(m.t) +
+              casaBtn('m' + s + '_' + i) +
+              '<button class="pydel" data-del="' +
+              km +
+              '">Quitar</button></div>' +
+              P.map((pt, j) => {
+                const kp = km + 'p' + j,
+                  V = pvOf(pt);
+                return node(
+                  kp,
+                  'lv2' + (pt.x ? ' sinp' : ''),
+                  pt.n,
+                  (pt.x ? 'Promovidos capturados sin promotor' : 'Promotor') + (pt.t ? ' · ' + esc(pt.t) : ''),
+                  V.length + ' promov.',
+                  o[kp],
+                  '<div class="pyacts">' +
+                    tel(pt.t) +
+                    (pt.x ? '' : '<button class="pydel" data-del="' + kp + '">Quitar</button>') +
+                    '</div>' +
+                    V.map(
+                      (v, q) =>
+                        '<div class="pyv"><i>' +
+                        esc(ini(v.n || '?')) +
+                        '</i><span>' +
+                        esc(v.n) +
+                        '</span><em>' +
+                        esc(v.t || '') +
+                        '</em><button data-del="' +
+                        kp +
+                        'v' +
+                        q +
+                        '" aria-label="Quitar">' +
+                        svgIc('x') +
+                        '</button></div>',
+                    ).join('') +
+                    form(kp + 'v', [['n', 'Nombre del promovido'], ['t', 'Teléfono (opcional)']], 'Agregar promovido', true),
+                );
+              }).join('') +
+              form(km + 'p', [['n', 'Nombre del promotor'], ['t', 'Teléfono']], 'Agregar promotor'),
+          );
+        }).join('') +
+        form('m', [['n', 'Nombre de la manzanera'], ['t', 'Teléfono'], ['mz', 'Manzana o calle que cubre']], 'Agregar manzanera') +
+        '</div>'
+      : '') +
+    '</div></div><div class="mut pynote">Toca cada nombre para desdoblar el nivel de abajo. Las casas se marcan en el mapa cuando la app use el servidor seguro, con permiso de cada persona.</div>';
+  return h;
+}
+function pyrBind() {
+  const s = estv.s,
+    q = (sel, f) => panel.querySelectorAll(sel).forEach(f),
+    keep = (f) => {
+      const y = panel.scrollTop;
+      f();
+      rEst();
+      panel.scrollTop = y;
+    },
+    path = (k) => {
+      const m = k.match(/^m(\d+)(?:p(\d+))?(?:v(\d+))?$/);
+      return m ? { i: m[1] == null ? null : +m[1], j: m[2] == null ? null : +m[2], v: m[3] == null ? null : +m[3] } : {};
+    };
+  estv.op = estv.op || {};
+  q('[data-tg]', (e) =>
+    (e.onclick = (ev) => {
+      if (ev.target.closest('a,button')) return;
+      const k = e.dataset.tg;
+      keep(() => (estv.op[k] = k === 'root' ? estv.op[k] === false : !estv.op[k]));
+    }),
+  );
+  /* tocar un nivel de la pirámide abre todo ese nivel */
+  q('[data-pyl]', (b) =>
+    (b.onclick = () =>
+      keep(() => {
+        const L = b.dataset.pyl,
+          M = mzOf(s);
+        estv.op = { root: true };
+        if (L === 'pt' || L === 'pv') M.forEach((m, i) => (estv.op['m' + i] = true));
+        if (L === 'pv') M.forEach((m, i) => ptOf(m).forEach((p, j) => (estv.op['m' + i + 'p' + j] = true)));
+      })),
+  );
+  q('[data-add]', (b) => (b.onclick = () => keep(() => (estv.ad = b.dataset.add))));
+  q('[data-cancel]', (b) => (b.onclick = () => keep(() => (estv.ad = ''))));
+  q('[data-save]', (b) =>
+    (b.onclick = () => {
+      const k = b.dataset.save,
+        box = b.closest('.pyf'),
+        val = (n) => {
+          const i = box.querySelector('[data-in="' + n + '"]');
+          return i ? (i.type === 'checkbox' ? i.checked : i.value.trim()) : '';
+        },
+        n = val('n');
+      if (!n) {
+        toast('Escribe el nombre');
+        return;
+      }
+      const L = (S.org.mz['s' + s] = S.org.mz['s' + s] || []),
+        pth = path(k.replace(/[pv]$/, '').replace(/^m$/, ''));
+      if (k === 'm') L.push({ n, t: val('t'), mz: val('mz') });
+      else if (/p$/.test(k)) {
+        const m = L[pth.i];
+        (m.pt = m.pt || []).push({ n, t: val('t') });
+        estv.op['m' + pth.i] = true;
+      } else if (/v$/.test(k)) {
+        if (!val('ok')) {
+          toast('Falta marcar que aceptó guardar sus datos');
+          return;
+        }
+        const pt = L[pth.i].pt[pth.j];
+        (pt.pr = pt.pr || []).push({ n, t: val('t'), ok: Date.now() });
+      }
+      save(true);
+      toast('Guardado');
+      keep(() => (estv.ad = ''));
+    }),
+  );
+  q('[data-del]', (b) =>
+    (b.onclick = (ev) => {
+      ev.stopPropagation();
+      const k = b.dataset.del,
+        p = path(k),
+        L = mzOf(s);
+      const nm = p.v != null ? L[p.i].pt[p.j].pr[p.v].n : p.j != null ? L[p.i].pt[p.j].n : L[p.i].n;
+      if (!confirm('¿Quitar a ' + nm + (p.v == null ? ' y todo lo que tiene abajo' : '') + '?')) return;
+      keep(() => {
+        if (p.v != null) L[p.i].pt[p.j].pr.splice(p.v, 1);
+        else if (p.j != null) L[p.i].pt.splice(p.j, 1);
+        else L.splice(p.i, 1);
+        if (!L.length) delete S.org.mz['s' + s];
+        estv.op = { root: true };
+        save(true);
+      });
+    }),
+  );
+  q('[data-pyf] input, .pyf input[data-in="n"]', (i) => i.focus && setTimeout(() => i.focus(), 30));
 }
