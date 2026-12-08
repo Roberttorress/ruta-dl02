@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const {mk,asUser}=require('./lib.js');
+(async()=>{const b=await chromium.launch();const {p}=await mk(b,{iso:'2027-04-20T10:00:00-06:00',dev:'iPhone 15 Pro Max',ctx:process.env.DARK?{colorScheme:'dark'}:{}});await asUser(p,'c1','David de la Peña');const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.evaluate(()=>{document.querySelectorAll('.dvbub,#dvbub').forEach(e=>e.remove());const names=['Ana Garza','Luis Treviño','Rosa Elizondo','Juan Cantú','Paty Salinas','Mario Leal','Sofía Ríos','Diego Peña'];S.org.p.cg={n:'Roberto Torres'};S.org.p.z0={n:'Héctor Del Real'};S.org.p.z1={n:'Laura Vela'};ZN[0].secs.slice(0,8).forEach((s,i)=>{S.org.p['s'+s]={n:names[i]}});ZN[2].secs.slice(0,5).forEach((s,i)=>{S.org.p['s'+s]={n:names[i+2]}});S.org.mz['s'+ZN[0].secs[0]]=[{n:'Lupita Ríos',t:'8111112222',mz:'Manzana 12'},{n:'Carmen Soto',t:'',mz:'Calle Juárez'}];save(true);openEst()});
+await p.waitForTimeout(700);await p.evaluate(()=>{panel.scrollTop=560});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/es1.png'});await p.evaluate(()=>{panel.scrollTop=1050});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/es2.png'});
+await p.click('.ohc[data-s="'+(await p.evaluate(()=>ZN[0].secs[0]))+'"]');await p.waitForTimeout(500);
+await p.fill('#mz_n','Rosa Leal');await p.fill('#mz_t','8113334444');await p.fill('#mz_m','Manzana 3');await p.click('#mz_add');await p.waitForTimeout(500);
+await p.evaluate(()=>{const e=document.querySelector('.omz');e.scrollIntoView({block:'start'});panel.scrollTop-=60});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/es3.png'});
+await p.click('[data-mzdel="1"]');await p.waitForTimeout(400);
+console.log('manzaneras:',await p.evaluate(()=>mzOf(ZN[0].secs[0]).map(m=>m.n).join(', ')));
+console.log('errores',errs);await b.close();})();

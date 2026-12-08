@@ -2,6 +2,9 @@
 
 const ORG = _D.org || { zones: [], cas: {} };
 S.org = S.org || { p: {}, c: {} };
+S.org.mz = S.org.mz || {};
+/* manzaneras de cada sección: nombre, teléfono y la manzana o calle que cubren (nunca la ubicación de su casa) */
+const mzOf = (s) => S.org.mz['s' + s] || [];
 const AREAS = [
   ['cg', 'Coordinación general', 'Operación diaria y enlace con el partido'],
   ['a_ter', 'Territorio', '4 zonas, seccionales y promotores'],
@@ -129,6 +132,7 @@ function orgCsv() {
         rows.push(['Seccion', z.n, pad(s), 'Coordinacion seccional', P('s' + s).n || '', P('s' + s).t || '', '', '']);
         rows.push(['Seccion', z.n, pad(s), 'Promotores', '', '', oc('pr' + s), prNeed(s)]);
         rows.push(['Seccion', z.n, pad(s), 'Representantes de casilla', '', '', oc('rc' + s), rcNeed(s)]);
+        mzOf(s).forEach((m) => rows.push(['Manzanera', z.n, pad(s), 'Manzanera' + (m.mz ? ' · ' + m.mz : ''), m.n || '', m.t || '', '', '']));
       });
     });
     shareFile(
@@ -231,47 +235,63 @@ function rEst() {
         .map((a) => slot(a[0], a[1], a[2]))
         .join('') +
       '</div></div>' +
-      '<h2>Territorio <span class="mut">4 zonas · toca una para ver sus secciones</span></h2>' +
+      '<h2>Territorio <span class="mut">toca una zona para ver sus secciones</span></h2><div class="ozgrid">' +
       ZN.map((z) => {
-        let sc = 0,
-          pr = 0,
-          pn = 0;
-        z.secs.forEach((s) => {
-          if (has('s' + s)) sc++;
-          pn += prNeed(s);
-          pr += Math.min(oc('pr' + s), prNeed(s));
-        });
-        const zc = op('z' + z.i),
-          ok_ = zc && zc.n;
+        const sc = z.secs.filter((s2) => has('s' + s2)).length,
+          zc = op('z' + z.i),
+          ok_ = zc && zc.n,
+          mzn = z.secs.reduce((a2, s2) => a2 + mzOf(s2).length, 0);
         return (
-          '<div class="ozona v2" data-z="' +
+          '<button class="ozc" data-z="' +
           z.i +
-          '"><div class="ozh"><i class="oav' +
-          (ok_ ? '' : ' emp') +
           '">' +
-          (ok_ ? esc(ini(zc.n)) : svgIc('plus')) +
-          '</i><div><b>Zona ' +
+          vRing(sc / z.secs.length, '#1a9d2b', pc(sc, z.secs.length) + '%', '', 54) +
+          '<span><b>Zona ' +
           (z.i + 1) +
-          ' · ' +
-          esc(z.n) +
-          '</b><span>' +
-          (ok_ ? esc(zc.n) : '<em class="warn">Sin coordinador de zona</em>') +
-          '</span></div>' +
-          svgIc('chev') +
-          '</div><div class="ozs"><span>' +
+          '</b><em class="' +
+          (ok_ ? '' : 'warn') +
+          '">' +
+          (ok_ ? esc(zc.n) : 'Sin coordinador') +
+          '</em><em>' +
+          sc +
+          ' de ' +
           z.secs.length +
-          ' secciones</span><span>' +
-          fmt(z.ln) +
-          ' electores</span><span>meta ' +
-          fmt(z.meta) +
-          '</span><span>' +
-          z.cas +
-          ' casillas</span></div><div class="omn">' +
-          mini('Seccionales', sc, z.secs.length, '#1d4f9c') +
-          mini('Promotores', pr, pn, '#009a44') +
-          '</div></div>'
+          ' seccionales</em><em>' +
+          mzn +
+          (mzn === 1 ? ' manzanera' : ' manzaneras') +
+          '</em></span></button>'
         );
       }).join('') +
+      '</div><h2>Seccionales por zona <span class="mut">toca un cuadro</span></h2><div class="card ohm">' +
+      ZN.map(
+        (z) =>
+          '<div class="ohz"><b>Zona ' +
+          (z.i + 1) +
+          '</b><div class="ohsq">' +
+          z.secs
+            .map((s2) => {
+              const p = op('s' + s2),
+                m = mzOf(s2).length;
+              return (
+                '<button class="osec ohc' +
+                (p && p.n ? ' on' : '') +
+                '" data-s="' +
+                s2 +
+                '" title="Sección ' +
+                pad(s2) +
+                '" aria-label="Sección ' +
+                pad(s2) +
+                (p && p.n ? ', seccional ' + esc(p.n) : ', sin seccional') +
+                '">' +
+                (p && p.n ? esc(ini(p.n)) : pad(s2).slice(-2)) +
+                (m ? '<sup>' + m + '</sup>' : '') +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div></div>',
+      ).join('') +
+      '<div class="ohleg"><span><i style="background:#1a9d2b"></i>Con seccional (iniciales)</span><span><i></i>Falta (número de sección)</span><span><sup>3</sup> manzaneras</span></div></div>' +
       '<h2>Defensa del voto <span class="mut">Día D</span></h2><div class="card"><div class="omn">' +
       mini('Representantes generales', t.rg[0], t.rg[1], '#ce1126') +
       mini('De casilla', t.rc[0], t.rc[1], '#ce1126') +
@@ -336,7 +356,9 @@ function rEst() {
             rn +
             '</span><div class="obar"><i style="width:' +
             pc(rc, rn) +
-            '%;background:#ce1126"></i></div></div></div>' +
+            '%;background:#ce1126"></i></div><span>Manzaneras ' +
+            mzOf(s).length +
+            '</span></div></div>' +
             svgIc('chev') +
             '</div>'
           );
@@ -398,6 +420,37 @@ function rEst() {
           ' WhatsApp</a></div>'
         : '') +
       ctr('pr' + s, 'Promotores registrados', prNeed(s), 'Meta: 1 promotor por cada 10 votos de la meta') +
+      '<h2>Manzaneras <span class="mut">' +
+      mzOf(s).length +
+      '</span></h2><div class="omz">' +
+      (mzOf(s).length
+        ? mzOf(s)
+            .map((m, i) => {
+              const mt = String(m.t || '')
+                .replace(/\D/g, '')
+                .slice(-10);
+              return (
+                '<div class="omzi"><i class="oav sm">' +
+                esc(ini(m.n || '?')) +
+                '</i><div><b>' +
+                esc(m.n || 'Sin nombre') +
+                '</b><span class="mut">' +
+                esc(m.mz || 'Sin manzana anotada') +
+                (m.t ? ' · ' + esc(m.t) : '') +
+                '</span></div>' +
+                (mt ? '<a href="tel:' + mt + '" aria-label="Llamar">' + svgIc('phone') + '</a><a href="https://wa.me/52' + mt + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + svgIc('msg') + '</a>' : '') +
+                '<button data-mzdel="' +
+                i +
+                '" aria-label="Quitar">' +
+                svgIc('x') +
+                '</button></div>'
+              );
+            })
+            .join('')
+        : '<div class="mut omz0">Aún no hay manzaneras en esta sección.</div>') +
+      '<div class="omzf"><input id="mz_n" placeholder="Nombre de la manzanera" autocomplete="off"><div class="cq2"><input id="mz_t" type="tel" inputmode="tel" placeholder="Teléfono" autocomplete="off"><input id="mz_m" placeholder="Manzana o calle que cubre" autocomplete="off"></div><button class="btn sec sm" id="mz_add">' +
+      svgIc('plus') +
+      ' Agregar manzanera</button><div class="mut omzn">La ubicación de su casa no se guarda en el teléfono; llegará cuando la app use el servidor seguro.</div></div></div>' +
       '<h2>Representantes de casilla</h2><div class="card"><div class="row" style="justify-content:space-between"><span>' +
       casOf(s) +
       ' casillas × 2</span><b>' +
@@ -528,7 +581,7 @@ function bindEst() {
     v = estv.v;
   q('.estnav button', (b) => (b.onclick = () => estGo({ v: b.dataset.ev })));
   q('.oslot[data-k]', (e) => (e.onclick = () => estGo({ v: 'per', k: e.dataset.k, r: e.dataset.r, back: estv })));
-  q('.ozona', (e) => (e.onclick = () => estGo({ v: 'zona', z: +e.dataset.z })));
+  q('.ozona,.ozc', (e) => (e.onclick = () => estGo({ v: 'zona', z: +e.dataset.z })));
   q('.ozm', (e) => (e.onclick = () => estGo({ v: 'zona', z: +e.dataset.z })));
   q('.osec', (e) => (e.onclick = () => estGo({ v: 'sec', s: +e.dataset.s, back: estv })));
   q(
@@ -557,6 +610,36 @@ function bindEst() {
       toast('Guardado');
       estBack();
     };
+  const ma = $('mz_add');
+  if (ma)
+    ma.onclick = () => {
+      const n = $('mz_n').value.trim();
+      if (!n) {
+        toast('Escribe el nombre de la manzanera');
+        $('mz_n').focus();
+        return;
+      }
+      const k = 's' + estv.s;
+      (S.org.mz[k] = S.org.mz[k] || []).push({ n, t: $('mz_t').value.trim(), mz: $('mz_m').value.trim() });
+      save(true);
+      toast('Manzanera agregada');
+      rEst();
+    };
+  q(
+    '[data-mzdel]',
+    (b) =>
+      (b.onclick = (ev) => {
+        ev.stopPropagation();
+        const k = 's' + estv.s,
+          L = S.org.mz[k] || [];
+        const m = L[+b.dataset.mzdel];
+        if (!m || !confirm('¿Quitar a ' + (m.n || 'esta manzanera') + '?')) return;
+        L.splice(+b.dataset.mzdel, 1);
+        if (!L.length) delete S.org.mz[k];
+        save(true);
+        rEst();
+      }),
+  );
   const dl = $('odel');
   if (dl)
     dl.onclick = () => {

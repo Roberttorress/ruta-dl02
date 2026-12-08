@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const {mk,asUser}=require('./lib.js');
+(async()=>{const b=await chromium.launch();const {p}=await mk(b,{iso:'2027-04-20T10:00:00-06:00',dev:'iPhone 15 Pro Max',ctx:process.env.DARK?{colorScheme:'dark'}:{}});await asUser(p,'c1','David de la Peña');const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.evaluate(()=>{document.querySelectorAll('.dvbub,#dvbub').forEach(e=>e.remove());DAYS.forEach((d,i)=>{if(i<22)S.days[dk(d)]={done:true,at:Date.parse(d.fecha+'T12:00')+864e5*(i%3?0:1)}});for(let i=0;i<1300;i++)S.tally.push({r:i%3?'fav':'ind',sec:DAYS[i%22].secs[0],ts:Date.now()-i*36e5});typeof recalcDone==='function'&&recalcDone();save(true);tab='av';render();__sheet('max')});
+await p.waitForTimeout(800);await p.screenshot({path:'/tmp/av1.png'});await p.evaluate(()=>{const e=document.querySelector('.vzmaps');e.scrollIntoView({block:'center'})});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/av2.png'});
+await p.evaluate(()=>{const e=document.querySelector('.avmapa');e.scrollIntoView({block:'start'});panel.scrollTop-=50});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/av3.png'});
+console.log('errores',errs);await b.close();})();

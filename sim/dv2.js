@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const {mk,asUser}=require('./lib.js');
+(async()=>{const b=await chromium.launch();const {p}=await mk(b,{iso:'2027-04-20T10:00:00-06:00',dev:'iPhone 15 Pro Max',ctx:process.env.DARK?{colorScheme:'dark'}:{}});await asUser(p,'c1','David de la Peña');const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.evaluate(()=>{DAYS.forEach((d,i)=>{if(i<22)S.days[dk(d)]={done:true,at:Date.now()-864e5*Math.max(0,(22-i)/1.2)}});for(let i=0;i<1900;i++)S.tally.push({r:i%3?'fav':'ind',sec:SECS[i%SECS.length].s,ts:Date.now()});save(true);document.querySelectorAll('.dvbub,#dvbub').forEach(e=>e.remove());openBot()});
+const O=process.env.O||'dv';
+await p.waitForTimeout(900);await p.screenshot({path:'/tmp/'+O+'1.png'});
+await p.evaluate(()=>{$('mbox').scrollTop=500});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/'+O+'2.png'});
+await p.click('.dvq [data-q=urge]');await p.waitForTimeout(800);await p.evaluate(()=>{$('mbox').scrollTop=150});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/'+O+'3.png'});
+await p.click('.dvq [data-q=vamos]');await p.waitForTimeout(800);await p.evaluate(()=>{$('mbox').scrollTop=150});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/'+O+'4.png'});
+await p.click('.dvsec:not([hidden]) [data-go=av]');await p.waitForTimeout(500);console.log('tab tras tocar:',await p.evaluate(()=>tab));
+console.log('errores',errs);await b.close();})();

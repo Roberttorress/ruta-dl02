@@ -651,6 +651,56 @@ function stepper(c) {
     '</div>'
   );
 }
+/* iniciales en círculo para quien recibió y quien atiende */
+function sgAv(n, col) {
+  const t = String(n || '').trim();
+  if (!t || t === '—' || t === 'Sin usuario') return '<i class="sgav vac">?</i>';
+  return (
+    '<i class="sgav" style="background:' +
+    col +
+    '">' +
+    esc(
+      t
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase(),
+    ) +
+    '</i>'
+  );
+}
+/* línea de pasos con ícono y fecha de cada etapa */
+function stepper2(c) {
+  const e = et3(c);
+  if (e === 'np') return '<div class="sgst np">' + svgIc('ban') + ' No procede</div>';
+  const L = (c.seg || []).slice(),
+    when = (k) => {
+      const x = k === 'rec' ? { ts: c.ts } : L.find((s) => s.tipo === 'et' && et3({ k: 'Petición', et: s.et, st: c.st }) === k);
+      return x && x.ts ? new Date(x.ts).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '';
+    },
+    i = ST3.findIndex((x) => x[0] === e),
+    IC = { rec: 'plus', pro: 'hand', res: 'check' },
+    TX = { rec: 'Registrada', pro: 'En atención', res: 'Resuelta' };
+  return (
+    '<div class="sgst2" style="--p:' +
+    (i / (ST3.length - 1)) +
+    '">' +
+    ST3.map(
+      (x, j) =>
+        '<div class="sgs2' +
+        (j < i ? ' ok' : j === i ? (e === 'res' ? ' ok' : ' now') : '') +
+        '"><i>' +
+        svgIc(j <= i && !(j === i && e !== 'res') ? 'check' : IC[x[0]]) +
+        '</i><b>' +
+        TX[x[0]] +
+        '</b><small>' +
+        (j <= i ? when(x[0]) || (j === i ? 'hoy' : '') : '') +
+        '</small></div>',
+    ).join('') +
+    '</div>'
+  );
+}
 function avisado(c) {
   return etOf(c) === 'cer' || (c.seg || []).some((s) => s.tipo === 'wa' && ETST[s.et || ''] !== 'x' && /resuelta/i.test(s.txt || ''));
 }
@@ -806,23 +856,25 @@ function renderCap() {
         (c) =>
           '<button data-cat="' +
           c +
+          '" style="--c:' +
+          catC(c) +
           '" class="' +
           (cap.cat === c ? 'on' : '') +
-          '">' +
+          '"><i>' +
           svgIc(CATI[c] || 'pin') +
-          '<span>' +
-          c +
+          '</i><span>' +
+          (c === 'Regularización' ? 'Regulariz.' : c) +
           '</span></button>',
       )
       .join('') +
     '</div>' +
-    '<div class="cqtxt"><textarea id="c_txt" rows="2" placeholder="Detalle: qué pasa, desde cuándo…">' +
+    '<div class="cql">¿Qué pasa?</div><div class="cqtxt2"><textarea id="c_txt" rows="2" placeholder="Detalle: qué pasa, desde cuándo…">' +
     esc(cap.t) +
-    '</textarea><div class="cqtools"><button class="cqi" id="c_mic" aria-label="Dictar">' +
+    '</textarea><button class="cqmic" id="c_mic" aria-label="Dictar">' +
     svgIc('mic') +
-    '</button><label class="cqi" aria-label="Foto">' +
+    '<span>Dictar</span></button></div><div class="cqphs"><label class="cqph" aria-label="Foto">' +
     svgIc('camera') +
-    '<input id="c_photo" type="file" accept="image/*" capture="environment" style="display:none"></label></div></div><div id="c_th" class="cqth"></div>' +
+    '<span>Foto</span><input id="c_photo" type="file" accept="image/*" capture="environment" style="display:none"></label><div id="c_th" class="cqth"></div></div>' +
     '<div class="cql">¿Quién lo pide? <span class="mut">opcional</span></div><div class="cq2"><input id="c_nom" placeholder="Nombre" value="' +
     esc(cap.nom) +
     '" autocomplete="off"><input id="c_tel" inputmode="tel" placeholder="WhatsApp" value="' +
@@ -836,17 +888,36 @@ function renderCap() {
     '<input id="c_dir" placeholder="Calle y número (opcional)" value="' +
     esc(cap.dir) +
     '" autocomplete="off">' +
-    '<label class="cqurg"><input type="checkbox" id="c_urg" ' +
-    (cap.urg === 'urgente' ? 'checked' : '') +
-    '><span>' +
+    '<div class="cql">¿Qué tan urgente?</div><div class="cqseg" role="radiogroup"><button type="button" role="radio" data-urg="normal" class="' +
+    (cap.urg === 'urgente' ? '' : 'on') +
+    '">Normal</button><button type="button" role="radio" data-urg="urgente" class="u' +
+    (cap.urg === 'urgente' ? ' on' : '') +
+    '">' +
     svgIc('flame') +
-    ' Es urgente</span></label>' +
-    '<button class="btn cqsave" id="c_s">Guardar gestoría</button><button class="sglink" id="c_x">Cancelar</button>' +
+    ' Urgente</button><input type="checkbox" id="c_urg" hidden ' +
+    (cap.urg === 'urgente' ? 'checked' : '') +
+    '></div>' +
+    '<div class="cqfoot"><button class="btn cqsave" id="c_s">Guardar gestoría</button><button class="sglink" id="c_x">Cancelar</button>' +
     '<div class="cqby">' +
     svgIc('user') +
     (u ? 'La recibe <b>' + esc(u.n) + '</b>' : '<span class="warn">Sin sesión</span>') +
-    '</div></div>';
+    '</div></div></div>';
   $('mbox').innerHTML = h;
+  $('mbox')
+    .querySelectorAll('[data-urg]')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          cap.urg = b.dataset.urg;
+          $('c_urg').checked = cap.urg === 'urgente';
+          $('mbox')
+            .querySelectorAll('[data-urg]')
+            .forEach((x) => {
+              x.classList.toggle('on', x === b);
+              x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+            });
+        }),
+    );
   $('mbox')
     .querySelectorAll('[data-kind]')
     .forEach(
@@ -913,8 +984,29 @@ function cqLoc() {
     ic = 'alert';
     t = 'Sin ubicación';
   }
-  box.className = 'cqloc ' + cls;
+  box.className = 'cqloc ' + cls + (capLoc ? ' conmapa' : '');
+  let mini = '';
+  if (capLoc)
+    try {
+      const G = vProj(300, 6),
+        q = G.P(capLoc.lon, capLoc.lat);
+      mini =
+        '<div class="cqmini"><svg viewBox="' +
+        (q[0] - 70).toFixed(1) +
+        ' ' +
+        (q[1] - 50).toFixed(1) +
+        ' 140 100" aria-hidden="true">' +
+        Object.keys(SB)
+          .map((k) => '<path d="' + G.path(SB[k].rings[0]) + '" fill="' + (s && +k === +s.s ? '#1d4f9c66' : 'var(--cqm,#d3d9e0)') + '" stroke="var(--card)" stroke-width="1.2"/>')
+          .join('') +
+        '<circle cx="' +
+        q[0].toFixed(1) +
+        '" cy="' +
+        q[1].toFixed(1) +
+        '" r="7" fill="#d93025" stroke="#fff" stroke-width="2.5"/></svg></div>';
+    } catch (e) {}
   box.innerHTML =
+    mini +
     '<div class="cqlr">' +
     svgIc(ic) +
     '<b>' +
@@ -1249,8 +1341,10 @@ function openPet(c) {
     let h =
       '<div id="sg" data-id="' +
       c.id +
-      '" class="sg2v">' +
-      '<div class="sghd"><div class="sgic vsgic" style="background:' +
+      '" class="sg2v sg3">' +
+      '<div class="sghero" style="--c:' +
+      catC(c.cat) +
+      '"><div class="sghd"><div class="sgic vsgic" style="background:' +
       catC(c.cat) +
       ';--e:' +
       ETC[e] +
@@ -1267,13 +1361,14 @@ function openPet(c) {
         ? ''
         : ' · <b class="' + (age >= 7 ? 'warn' : '') + '">' + age + ' día' + (age === 1 ? '' : 's') + '</b>') +
       '</div></div></div>' +
-      stepper(c) +
+      '<div class="sgdesc big">' +
+      esc(c.t || 'Sin detalle') +
+      '</div></div>' +
+      stepper2(c) +
       (c.lon
         ? ''
         : '<div class="sgalert">' + svgIc('alert') + ' Sin ubicación: no sale en el mapa. <a href="#" id="sgloc2">Ubicar</a></div>') +
-      '<div class="sgdesc big">' +
-      esc(c.t || 'Sin detalle') +
-      '</div><div id="ph_' +
+      '<div id="ph_' +
       c.id +
       '" class="sgph"></div>' +
       (datos && (c.nom || c.dir)
@@ -1296,11 +1391,15 @@ function openPet(c) {
           svgIc('msg') +
           ' WhatsApp</a></div>'
         : '') +
-      '<div class="sgpeople"><div><span>Recibió</span><b>' +
+      '<div class="sgpeople"><div>' +
+      sgAv(c.by, '#1d4f9c') +
+      '<span>Recibió</span><b>' +
       esc(c.by || '—') +
       '</b><em>' +
       fecha(c.ts) +
-      '</em></div><div><span>La atiende</span><b class="' +
+      '</em></div><div>' +
+      sgAv(c.resp, '#f29900') +
+      '<span>La atiende</span><b class="' +
       (c.resp ? '' : 'warn') +
       '">' +
       esc(c.resp || 'Nadie aún') +
@@ -1338,7 +1437,7 @@ function openPet(c) {
     }
     const L = sgLog(c);
     h +=
-      '<details class="sgfold"><summary>' +
+      '<details class="sgfold sghist" open><summary>' +
       svgIc('clock') +
       ' Historial <em>' +
       L.length +

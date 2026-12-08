@@ -164,7 +164,7 @@ function vHoy() {
 
 /* ---------- Avance: avance por zona ---------- */
 function vAv() {
-  const anchor = panel.querySelector('.avleg');
+  const anchor = panel.querySelector('.avburn') || panel.querySelector('.avleg');
   if (!anchor || panel.querySelector('.vzonas')) return;
   const visited = new Set([...DONESEC, ...(window.DONEPART || [])]),
     RT = S.tally.filter((x) => !x.test && x.r === 'fav');
@@ -194,8 +194,43 @@ function vAv() {
         '%;background:#1d4f9c"></i></div><em>' +
         vPc(z.fav, z.meta) +
         '%</em></div></div>',
-    ).join('');
+    ).join('') +
+    '<div class="vzmaps">' +
+    ZN.map((z) => {
+      const G = vProj(150, 4),
+        v = z.secs.filter((s) => visited.has(s)).length;
+      return (
+        '<button class="vzm" data-z="' +
+        z.i +
+        '"><svg viewBox="0 0 150 ' +
+        G.h +
+        '" aria-hidden="true">' +
+        Object.keys(SB)
+          .map((k) => '<path d="' + G.path(SB[k].rings[0]) + '" fill="' + (z.secs.includes(+k) ? (visited.has(+k) ? '#1a9d2b' : 'var(--vzi,#c7cdd5)') : 'var(--vzo,#f1f3f5)') + '" stroke="var(--card)" stroke-width=".6"/>')
+          .join('') +
+        '</svg><b>Zona ' +
+        (z.i + 1) +
+        '</b><span>' +
+        v +
+        '/' +
+        z.secs.length +
+        ' secciones</span></button>'
+      );
+    }).join('') +
+    '</div>';
   anchor.after(box);
+  box.querySelectorAll('.vzm').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const z = ZN[+b.dataset.z],
+          pts = z.secs.flatMap((s) => SB[s].rings[0]);
+        try {
+          __sheet('min');
+        } catch (e) {}
+        fitBounds(pts, 0.08);
+        reqDraw();
+      }),
+  );
 }
 
 /* ---------- Gestorías: gráfica por tipo, íconos con color de estado y foto ---------- */
@@ -413,6 +448,11 @@ function drawCalor() {
 
 /* ---------- entrada: se llama desde render() ---------- */
 function visual(t) {
+  setTimeout(() => {
+    try {
+      aniTab(t);
+    } catch (e) {}
+  }, 0);
   if (t === 'hoy') vHoy();
   else if (t === 'av') vAv();
   else if (t === 'cap') vCap();
