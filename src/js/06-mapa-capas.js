@@ -432,7 +432,7 @@ function lyMenu() {
     (S.prefs.heatL ? ' checked' : '') +
     '> Mapa de calor de gestorías</label>' +
     (can('estructura')
-      ? '<label class="sw"><input type="checkbox" id="ly_m"' + (S.prefs.manzL ? ' checked' : '') + '> Casas de manzaneras</label>'
+      ? '<label class="sw"><input type="checkbox" id="ly_m"' + (S.prefs.manzL ? ' checked' : '') + '> Casas de seccionales y manzaneras</label>'
       : '') +
     '<button class="btn sec" id="ly_x" style="margin-top:10px">Listo</button>';
   $('modal').style.display = 'flex';
@@ -480,7 +480,8 @@ function lyMenu() {
       S.prefs.manzL = e.target.checked;
       save();
       reqDraw();
-      if (e.target.checked && !(S.manzCasas || []).length) toast('Todavía no hay casas de manzaneras registradas');
+      if (e.target.checked && !casasLista().length)
+        toast(window.SRV && window.SRV.casas ? 'Todavía no hay casas marcadas' : 'Las casas aparecen al conectar el servidor seguro');
     };
   $('ly_x').onclick = closeModal;
 }
@@ -489,7 +490,11 @@ function lyMenu() {
 function drawPuntosExtra() {
   const capas = [];
   if (S.prefs.bardL) capas.push([S.bardas || [], '#C8102E', 'B']);
-  if (S.prefs.manzL && can('estructura')) capas.push([S.manzCasas || [], '#006847', 'M']);
+  if (S.prefs.manzL && can('estructura')) {
+    const L = casasLista();
+    capas.push([L.filter((c) => c.tipo === 's'), '#7b4fa0', 'S']);
+    capas.push([L.filter((c) => c.tipo !== 's'), '#006847', 'M']);
+  }
   capas.forEach(([lista, color, letra]) =>
     lista.forEach((g) => {
       if (g.lat == null || g.lon == null) return;
@@ -870,3 +875,12 @@ function gTap(x, y) {
   return true;
 }
 /* lyApply() se llama al final del arranque (99-arranque): las capas de gestorías y estructura usan funciones de módulos posteriores. */
+
+/* casas de seccionales (S, morado) y manzaneras (M, verde): vienen solo del servidor */
+function casasLista() {
+  try {
+    return (window.SRV && window.SRV.casas && window.SRV.casas.lista()) || [];
+  } catch (e) {
+    return [];
+  }
+}

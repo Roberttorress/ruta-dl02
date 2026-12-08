@@ -1559,3 +1559,108 @@ nav button:active {
     animation: none;
   }
 }
+
+/* ================= Manzaneras y promovidos ================= */
+.ocasa {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 12.5px system-ui, sans-serif;
+  color: var(--b);
+  background: var(--accbg);
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.ocasa[aria-disabled='true'] {
+  color: var(--mut);
+  background: var(--line);
+}
+.ocasa .ic {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.omzw {
+  border-bottom: 1px solid var(--line);
+}
+.omzw .omzi {
+  border-bottom: 0;
+  cursor: pointer;
+}
+.omzw > .omzi > .ic {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+  transform: rotate(90deg);
+  transition: transform 0.25s ease;
+}
+.omzw.on > .omzi > .ic {
+  transform: rotate(-90deg);
+}
+.omzc {
+  color: #7b4fa0;
+  font-weight: 700;
+}
+.omzp {
+  padding: 2px 0 12px 44px;
+  animation: lvIn 0.25s ease both;
+}
+.omzp .ocasa {
+  float: none;
+  margin-bottom: 8px;
+}
+.omzpi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 14px;
+}
+.omzpi span {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.omzpi em {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.omzpi button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.omzpi .ic {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.omzpf {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.omzpf input[type='text'],
+.omzpf input:not([type]),
+.omzpf input[type='tel'] {
+  margin: 0 !important;
+}
+.omzpf .sw {
+  font-size: 13px;
+}
+.omzq {
+  color: #b3261e !important;
+}
