@@ -85,8 +85,9 @@ def main():
             im = Image.new('RGB', (sz, sz), '#c8102e'); d = ImageDraw.Draw(im)
             try: f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(sz * .3))
             except Exception: f = ImageFont.load_default()
-            d.rounded_rectangle([sz * .12, sz * .62, sz * .88, sz * .7], radius=sz * .04, fill='#f08a1d')
-            t = 'DL02'; w = d.textlength(t, font=f); d.text(((sz - w) / 2, sz * .24), t, font=f, fill='white')
+            d.rectangle([0, sz * .8, sz, sz], fill='#006847')
+            d.rectangle([0, sz * .77, sz, sz * .8], fill='white')
+            t = 'DL02'; w = d.textlength(t, font=f); d.text(((sz - w) / 2, sz * .27), t, font=f, fill='white')
             im.save(SITIO + 'icon-%d.png' % sz)
     except ImportError:
         print('  (sin Pillow: no regeneré los íconos)')
