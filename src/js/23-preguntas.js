@@ -23,9 +23,12 @@ const DVCAT = [
   ['Regularización', /\b(regularizacion|regularizar|escritura|escrituras|predio|predios|titulo)\b/],
   ['Parques', /\b(parque|parques|plaza|plazas|area verde|cancha|canchas)\b/],
 ];
+const DVFYC = (typeof CAT !== 'undefined' && CAT.FyC && CAT.FyC.s) || 'Nuestra coalición';
+const dvCa = (s) => (typeof caOf === 'function' ? caOf(s) : null);
 const DVPART = (x) =>
   [
-    ['Fuerza y Corazón', x.fyc || 0],
+    [DVFYC, x.fyc || 0],
+    ...(/PRI/.test(DVFYC) || !x.pri ? [] : [['PRI', x.pri]]),
     ['MC', x.mc || 0],
     ['Morena', x.mo || 0],
     ['PT', x.pt || 0],
@@ -368,14 +371,15 @@ const DVR = {
   },
   casa(E, D) {
     if (!can('estructura') && !can('diad')) return dvNo();
+    if (typeof caOf !== 'function') return '<p>Esta app todavía no tiene Casas Amigas.</p>';
     const L = E.secs.length ? E.secs : E.z != null ? ZN[E.z].secs : null;
     if (!L) {
-      const n = Object.values(SB).filter((x) => caOf(x.s) && caOf(x.s).dir).length;
+      const n = Object.values(SB).filter((x) => dvCa(x.s) && dvCa(x.s).dir).length;
       return '<p>Hay <b>' + n + ' de ' + Object.keys(SB).length + '</b> Casas Amigas registradas. Pregúntame por una sección, por ejemplo "¿cuál es la casa amiga de la ' + pad(DAYS[0].secs[0]) + '?"</p>';
     }
     return L.slice(0, 6)
       .map((s) => {
-        const c = caOf(s);
+        const c = dvCa(s);
         return c && c.dir
           ? '<p><b>Sección ' + pad(s) + ':</b> ' + esc(c.dir) + (c.ref ? ' · ' + esc(c.ref) : '') + (c.resp ? '. La presta ' + esc(c.resp) : '') + '.</p>'
           : '<p><b>Sección ' + pad(s) + ':</b> todavía no tiene Casa Amiga.</p>';
@@ -406,7 +410,7 @@ const DVR = {
           '</b> con ' +
           fmt(P[0][1]) +
           ' votos' +
-          (P[0][0] === 'Fuerza y Corazón' ? '' : '; Fuerza y Corazón sacó ' + fmt(x.fyc || 0)) +
+          (P[0][0] === DVFYC ? '' : '; ' + DVFYC + ' sacó ' + fmt(x.fyc || 0)) +
           '. Votó el ' +
           Math.round(x.pa || 0) +
           '%. Meta: <b>' +
@@ -418,7 +422,7 @@ const DVR = {
           const g = D.P.filter((c) => +c.sec === s).length;
           if (g) h += '<p>' + dvPl(g, 'gestoría abierta', 'gestorías abiertas') + '.</p>';
         }
-        if (can('estructura')) h += '<p>Estructura: ' + secPct(s) + '% de la meta.' + (caOf(s) && caOf(s).dir ? ' Casa Amiga: ' + esc(caOf(s).dir) + '.' : '') + '</p>';
+        if (can('estructura')) h += '<p>Estructura: ' + secPct(s) + '% de la meta.' + (dvCa(s) && dvCa(s).dir ? ' Casa Amiga: ' + esc(dvCa(s).dir) + '.' : '') + '</p>';
         return h + dvSecRow(s, 'Ver en el mapa');
       })
       .join('');
@@ -702,6 +706,10 @@ Object.assign(DVR, {
   },
 });
 
+const DVS = (i) => {
+  const L = DAYS.flatMap((d) => d.secs).filter((s, j, a) => a.indexOf(s) === j);
+  return pad(L[Math.min(i, L.length - 1)] || Object.keys(SB)[0]);
+};
 const DVEJ = [
   '¿Qué hago hoy?',
   '¿Qué toca mañana?',
@@ -709,10 +717,10 @@ const DVEJ = [
   '¿Cuántos días faltan?',
   '¿Qué urge?',
   '¿Qué recorridos van atrasados?',
-  '¿Qué piden en la 1595?',
+  '¿Qué piden en la ' + DVS(0) + '?',
   'Gestorías de agua en la zona 2',
-  'Estructura de la 976',
-  '¿Cómo está la sección 1608?',
+  'Estructura de la ' + DVS(3) + '',
+  '¿Cómo está la sección ' + DVS(1) + '?',
   '¿Cuántas gestorías llevamos?',
   '¿Cuál es la gestoría más vieja?',
   '¿Qué gestorías me tocan?',
@@ -720,7 +728,7 @@ const DVEJ = [
   '¿Qué sección pide más?',
   '¿Cuántas gestorías hubo esta semana?',
   'Gestorías en proceso',
-  '¿Dónde se vota en la 1595?',
+  '¿Dónde se vota en la ' + DVS(0) + '?',
   '¿Qué casillas no tienen representante?',
   '¿Cuántas casillas están instaladas?',
 ];

@@ -25,8 +25,8 @@ const casos={
 };
 (async()=>{const b=await chromium.launch();const {p}=await mk(b,{iso:'2027-04-20T10:00:00-06:00',dev:'iPhone 15 Pro Max'});await asUser(p,'c1','David de la Peña');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
-const r=await p.evaluate((casos)=>{const out=[];for(const k in casos)for(const q of casos[k]){const E=dvParse(q);const got=dvIntent(E);let html='';try{html=dvAnswer(q)}catch(e){html='ERR '+e.message}out.push([k,got,q,html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,150)])}return out},casos);
-let bad=0;r.forEach(([k,g,q,a])=>{const ok=(k===g||(k==='gest2'&&g==='gest'))&&!/ERR|undefined|NaN/.test(a);if(!ok)bad++;console.log((ok?'✅':'❌')+' ['+k+'→'+g+'] '+q+'  ::  '+a)});
+const r=await p.evaluate((casos)=>{const out=[];const M=[['1595',DVS(0)],['976',DVS(3)],['1608',DVS(1)],['1492',DVS(2)],['del maestro',dvColIdx()[Math.floor(dvColIdx().length/2)][0]]];for(const k in casos)for(const q0 of casos[k]){let q=q0;M.forEach(([a,b])=>q=q.split(a).join(b));const E=dvParse(q);const got=dvIntent(E);let html='';try{html=dvAnswer(q)}catch(e){html='ERR '+e.message}out.push([k,got,q,html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,150)])}return out},casos);
+let bad=0;r.forEach(([k,g,q,a])=>{const ok=(k===g||(k==='gest2'&&g==='gest'))&&!/ERR|undefined|NaN|Algo fall/.test(a);if(!ok)bad++;console.log((ok?'✅':'❌')+' ['+k+'→'+g+'] '+q+'  ::  '+a)});
 console.log('fallas',bad,'de',r.length);
 await p.evaluate(()=>{tab='hoy';render()});await p.waitForTimeout(600);await p.click('#dvbot');await p.waitForTimeout(1200);
 for(const q of ['¿Cuántas gestorías llevamos?','Gestorías sin movimiento']){await p.fill('#dvin',q);await p.press('#dvin','Enter');await p.waitForTimeout(700);}
