@@ -12,15 +12,25 @@ const casos={
  casa:['¿cuál es la casa amiga de la 976?','donde nos reunimos en la 1595','casas amigas'],
  zona:['zona 3','como esta la zona 1'],
  ayuda:['ayuda','¿qué te puedo preguntar?'],
+ gres:['¿Cuántas gestorías llevamos?','resumen de gestorías','como van las peticiones','cuantas gestorias hay'],
+ gvieja:['¿Cuál es la gestoría más vieja?','la petición que lleva más tiempo','gestorías más antiguas de agua','que gestoria lleva mas dias'],
+ gmias:['¿Qué gestorías me tocan?','mis gestorías','que tengo que resolver','mis pendientes'],
+ gsinmov:['Gestorías sin movimiento','peticiones olvidadas','cuales no se han movido','gestorías sin seguimiento'],
+ gtop:['¿Qué sección pide más?','donde hay mas peticiones','que colonia pide mas','zona con mas gestorias'],
+ gnuevas:['¿Cuántas gestorías hubo esta semana?','peticiones de hoy','cuantas gestorias ayer','gestorías de luz este mes'],
+ gest2:['Gestorías en proceso','peticiones canalizadas','gestorías sin atender en la zona 1','cuantas no proceden'],
+ cas:['¿Dónde se vota en la 1595?','casillas de la 976','cuantas casillas hay','cuantas casillas hay en la zona 2','donde votan en la colonia del maestro'],
+ casrep:['¿Qué casillas no tienen representante?','cuantos representantes tenemos','faltan representantes en la zona 3','representantes de la 1595'],
+ casdd:['¿Cuántas casillas están instaladas?','como va el dia d','cuantas actas llevamos','vamos ganando?','incidencias en la zona 1','resultados de la 976'],
 };
 (async()=>{const b=await chromium.launch();const {p}=await mk(b,{iso:'2027-04-20T10:00:00-06:00',dev:'iPhone 15 Pro Max'});await asUser(p,'c1','David de la Peña');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const r=await p.evaluate((casos)=>{const out=[];for(const k in casos)for(const q of casos[k]){const E=dvParse(q);const got=dvIntent(E);let html='';try{html=dvAnswer(q)}catch(e){html='ERR '+e.message}out.push([k,got,q,html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,150)])}return out},casos);
-let bad=0;r.forEach(([k,g,q,a])=>{const ok=k===g&&!/ERR|undefined|NaN/.test(a);if(!ok)bad++;console.log((ok?'✅':'❌')+' ['+k+'→'+g+'] '+q+'  ::  '+a)});
+let bad=0;r.forEach(([k,g,q,a])=>{const ok=(k===g||(k==='gest2'&&g==='gest'))&&!/ERR|undefined|NaN/.test(a);if(!ok)bad++;console.log((ok?'✅':'❌')+' ['+k+'→'+g+'] '+q+'  ::  '+a)});
 console.log('fallas',bad,'de',r.length);
 await p.evaluate(()=>{tab='hoy';render()});await p.waitForTimeout(600);await p.click('#dvbot');await p.waitForTimeout(1200);
-for(const q of ['¿Qué piden en la 1595?','Estructura de la 976']){await p.fill('#dvin',q);await p.press('#dvin','Enter');await p.waitForTimeout(700);}
+for(const q of ['¿Cuántas gestorías llevamos?','Gestorías sin movimiento']){await p.fill('#dvin',q);await p.press('#dvin','Enter');await p.waitForTimeout(700);}
 await p.screenshot({path:'/tmp/dvq1.png'});
-await p.fill('#dvin','¿Cómo está la sección 1608?');await p.press('#dvin','Enter');await p.waitForTimeout(800);await p.screenshot({path:'/tmp/dvq2.png'});
-await p.fill('#dvin','que onda con los tacos');await p.press('#dvin','Enter');await p.waitForTimeout(800);await p.screenshot({path:'/tmp/dvq3.png'});
+await p.fill('#dvin','¿Dónde se vota en la 1595?');await p.press('#dvin','Enter');await p.waitForTimeout(800);await p.screenshot({path:'/tmp/dvq2.png'});
+await p.fill('#dvin','¿Qué casillas no tienen representante?');await p.press('#dvin','Enter');await p.waitForTimeout(800);await p.screenshot({path:'/tmp/dvq3.png'});
 console.log('errores',errs);await b.close();})();

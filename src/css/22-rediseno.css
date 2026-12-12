@@ -2292,3 +2292,13 @@ button.oslot {
 #dvchat .dvansb p {
   font-size: 15px;
 }
+.dvol {
+  margin: 0 0 8px;
+  padding-left: 22px;
+  line-height: 1.5;
+  font-size: 15px;
+}
+a.dvr, a.dvr * {
+  text-decoration: none !important;
+  color: inherit;
+}

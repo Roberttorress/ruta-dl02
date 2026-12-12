@@ -69,6 +69,14 @@ function dvParse(q) {
   if (c) E.cat = c[0];
   /* "mañana" como día, no como turno ("recorrido de la mañana") */
   E.manana = /\b(manana|pasado manana|proximo recorrido|siguiente recorrido|que sigue|lo que sigue)\b/.test(t) && !/\b(la|en la|por la|de la) manana\b/.test(t);
+  E.st = /\b(no proced\w*|rechazad\w*)\b/.test(t)
+    ? 'np'
+    : /\b(en proceso|canalizad\w*|en (la )?dependencia|asignad\w*|en tramite)\b/.test(t)
+      ? 'pro'
+      : /\b(sin atender|sin asignar|nuevas|recibidas|sin empezar|nadie ha atendido)\b/.test(t)
+        ? 'rec'
+        : null;
+  E.per = /\bhoy\b/.test(t) ? 'hoy' : /\bayer\b/.test(t) ? 'ayer' : /\b(semana|7 dias|siete dias)\b/.test(t) ? 'sem' : /\b(mes|30 dias)\b/.test(t) ? 'mes' : null;
   return E;
 }
 
@@ -78,6 +86,19 @@ function dvIntent(E) {
   const has = (r) => r.test(t);
   if (has(/\b(ayuda|que puedo preguntar|que (te )?puedo preguntar|que sabes|como funcionas|que haces|instrucciones)\b/)) return 'ayuda';
   if (has(/\bfocos? rojos?\b/)) return 'urge';
+  /* casillas y Día D */
+  if (has(/\b(representante\w*|rc\b|rg\b|propietario\w*|suplente\w*)/)) return 'casrep';
+  if (has(/\b(actas?|instalad\w*|incidenc\w*|resultados?|vamos ganando|quien va ganando|como vamos en (las )?casillas|conteo|computo|como va el dia d|sala de guerra|participacion de hoy)\b/)) return 'casdd';
+  if (has(/\b(casilla\w*|donde (se )?vota\w*|donde votan|donde voto|lugar de votacion)\b/)) return 'cas';
+  /* gestorías: variantes */
+  const gw = has(/\b(gestori\w*|peticion\w*|piden|pidieron|solicitud\w*|quejas?|reportes?)\b/);
+  if (has(/\b(mis gestori\w*|mis peticion\w*|me toca\w*|a mi cargo|asignadas a mi|que tengo que resolver|mis pendientes)\b/)) return 'gmias';
+  if ((gw || E.cat) && has(/\b(mas viej\w*|mas antigu\w*|mas tiempo|mas dias|mas atrasad\w*|lleva\w* mas)\b/)) return 'gvieja';
+  if (E.st === 'np') return 'gest';
+  if (has(/\b(sin seguimiento|sin movimiento|olvidad\w*|abandonad\w*|nadie (ha )?movido|no se han movido|paradas|estancad\w*)\b/)) return 'gsinmov';
+  if (has(/\b(donde (hay|piden|se piden) mas|que (seccion|colonia|zona) (pide|tiene) mas|(seccion|colonia|zona) con mas|ranking|top)\b/)) return 'gtop';
+  if ((gw || E.cat) && E.per && !E.secs.length) return 'gnuevas';
+  if (gw && has(/\b(cuantas (gestori\w*|peticion\w*) (hay|llevamos|tenemos|van)|cuantas llevamos|resumen|como van las (gestori\w*|peticion\w*)|total de (gestori\w*|peticion\w*))\b/) && !E.secs.length && E.z == null && !E.cat && !E.st && !E.res && !E.urg) return 'gres';
   if (has(/\b(casa amiga|casas amigas|donde nos reunimos|donde se reunen|punto de reunion)\b/)) return 'casa';
   if (has(/\b(estructura|promotor|promotores|promovid\w*|manzaner\w*|seccional|seccionales|cuantos nos faltan para la meta de gente)\b/)) return 'estr';
   if (has(/\b(gestori\w*|peticion|peticiones|piden|pidieron|pide|solicitud|solicitudes|quejas?|reportes?)\b/) || (E.cat && !has(/\bestructura\b/))) return 'gest';
@@ -216,7 +237,7 @@ const DVR = {
   },
   gest(E, D) {
     if (!D.gv) return dvNo();
-    let L = E.res ? S.caps.filter((c) => c.k === 'Petición' && !c.test && et3(c) === 'res') : D.P.slice(),
+    let L = E.res || E.st === 'np' ? S.caps.filter((c) => c.k === 'Petición' && !c.test && et3(c) === (E.st === 'np' ? 'np' : 'res')) : D.P.slice(),
       donde = '';
     if (E.secs.length) {
       L = L.filter((c) => E.secs.indexOf(+c.sec) >= 0);
@@ -226,9 +247,12 @@ const DVR = {
       donde = ' en la ' + zLbl(E.z);
     }
     if (E.cat) L = L.filter((c) => c.cat === E.cat);
+    if (E.st) L = L.filter((c) => et3(c) === E.st);
     if (E.urg) L = L.filter((c) => c.urg === 'urgente');
-    const que = (E.urg ? 'urgentes ' : '') + (E.cat ? 'de ' + E.cat.toLowerCase() + ' ' : '');
+    const que =
+      (E.urg ? 'urgentes ' : '') + (E.cat ? 'de ' + E.cat.toLowerCase() + ' ' : '') + (E.st ? { rec: 'pendientes ', pro: 'en proceso ', np: 'que no proceden ' }[E.st] : '');
     if (!L.length) return '<p>No hay gestorías ' + que + (E.res ? 'resueltas' : 'abiertas') + donde + '.</p>';
+    if (E.st === 'np') return '<p><b>' + dvPl(L.length, 'gestoría', 'gestorías') + '</b> marcada' + (L.length > 1 ? 's' : '') + ' como "no procede"' + donde + '.</p>';
     if (E.res) return '<p>Se han resuelto <b>' + L.length + '</b> gestorías ' + que + donde + '.</p>';
     let h = '<p>Hay <b>' + dvPl(L.length, 'gestoría ' + que.trim() + ' abierta', 'gestorías ' + que.trim() + ' abiertas').replace(/  +/g, ' ') + '</b>' + donde + '.';
     if (!E.cat && L.length > 2) {
@@ -422,6 +446,262 @@ const DVR = {
   },
 };
 
+/* ---------- 10 preguntas más: gestorías y casillas ---------- */
+const dvPets = () => S.caps.filter((c) => c.k === 'Petición' && !c.test);
+const dvLast = (c) => Math.max(c.ts || 0, ...(c.seg || []).map((x) => x.ts || 0), ...(c.hist || []).map((x) => x.ts || 0));
+const dvPetRow = (c, D, extra) =>
+  dvRow(
+    'data-pet="' + c.id + '"',
+    CATI[c.cat] || 'pin',
+    esc(c.cat || 'Gestoría') + (c.urg === 'urgente' ? ' · urgente' : '') + ' · ' + (extra || dvPl(D.age(c), 'día', 'días')),
+    esc(String(c.t || '').slice(0, 60)) + (c.sec ? ' · Secc. ' + pad(c.sec) : ''),
+  );
+const dvCasOk = () => can('diad');
+const dvLug = (g) => (!g ? '' : g.d ? (g.lg && !/domicilio particular/i.test(g.lg) ? g.lg + ', ' : '') + g.d : g.lg || '');
+const dvCasRow = (c) => {
+  const g = c.g;
+  return g && g.lat
+    ? '<a class="dvr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' +
+        g.lat +
+        ',' +
+        g.lon +
+        '"><i>' +
+        svgIc('ballot') +
+        '</i><span><b>' +
+        esc(casName(c.code)) +
+        '</b><em>' +
+        esc(dvLug(g) || 'Ver ubicación') +
+        '</em></span>' +
+        svgIc('chev') +
+        '</a>'
+    : '<div class="dvr"><i>' + svgIc('ballot') + '</i><span><b>' + esc(casName(c.code)) + '</b><em>Ubicación pendiente del encarte</em></span></div>';
+};
+Object.assign(DVR, {
+  gres(E, D) {
+    if (!D.gv) return dvNo();
+    const L = dvPets(),
+      n = { rec: 0, pro: 0, res: 0, np: 0 };
+    L.forEach((c) => (n[et3(c)] = (n[et3(c)] || 0) + 1));
+    const res = L.filter((c) => et3(c) === 'res'),
+      dias = res
+        .map((c) => {
+          const h = (c.seg || []).filter((x) => x.et === 'res' || x.et === 'cer').pop() || (c.hist || []).filter((x) => x.st === 'res').pop();
+          return h && h.ts && c.ts ? (h.ts - c.ts) / 864e5 : null;
+        })
+        .filter((x) => x != null && x >= 0);
+    const prom = dias.length ? Math.round(dias.reduce((a, b) => a + b, 0) / dias.length) : null;
+    return (
+      '<p>Llevamos <b>' +
+      dvPl(L.length, 'gestoría', 'gestorías') +
+      '</b> en total: ' +
+      n.rec +
+      ' pendientes, ' +
+      n.pro +
+      ' en proceso, <b>' +
+      n.res +
+      ' resueltas</b>' +
+      (n.np ? ' y ' + n.np + ' que no proceden' : '') +
+      '.</p><p>Se ha resuelto el ' +
+      (L.length ? Math.round((100 * n.res) / L.length) : 0) +
+      '%' +
+      (prom != null ? '. En promedio se tardan ' + dvPl(prom, 'día', 'días') + ' en resolverse' : '') +
+      '.</p>' +
+      dvRow('data-go="cap"', 'msg', 'Ver todas las gestorías', '')
+    );
+  },
+  gvieja(E, D) {
+    if (!D.gv) return dvNo();
+    let L = D.P.slice();
+    if (E.cat) L = L.filter((c) => c.cat === E.cat);
+    if (E.secs.length) L = L.filter((c) => E.secs.indexOf(+c.sec) >= 0);
+    if (E.z != null) L = L.filter((c) => c.sec && inZone(c.sec, E.z));
+    if (!L.length) return '<p>No hay gestorías abiertas con esos datos.</p>';
+    L.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    return '<p>Las que llevan más tiempo sin resolverse:</p>' + L.slice(0, 3).map((c) => dvPetRow(c, D)).join('');
+  },
+  gmias(E, D) {
+    if (!D.gv) return dvNo();
+    const me = meName();
+    if (!me || me === 'Sin usuario') return '<p>Primero entra con tu usuario para saber cuáles te tocan.</p>';
+    const fn = dvN(me).split(' ')[0];
+    const L = D.P.filter((c) => c.resp && dvN(c.resp).split(' ')[0] === fn);
+    if (!L.length) return '<p>No tienes gestorías abiertas a tu cargo. Las que se te asignen aparecerán aquí.</p>';
+    return (
+      '<p>Tienes <b>' +
+      dvPl(L.length, 'gestoría abierta', 'gestorías abiertas') +
+      '</b> a tu cargo:</p>' +
+      L.sort((a, b) => (b.urg === 'urgente') - (a.urg === 'urgente') || (a.ts || 0) - (b.ts || 0))
+        .slice(0, 5)
+        .map((c) => dvPetRow(c, D))
+        .join('')
+    );
+  },
+  gsinmov(E, D) {
+    if (!D.gv) return dvNo();
+    const now = Date.now(),
+      L = D.P.map((c) => [c, Math.floor((now - dvLast(c)) / 864e5)])
+        .filter((x) => x[1] >= 7)
+        .sort((a, b) => b[1] - a[1]);
+    if (!L.length) return '<p>Todas las gestorías abiertas se han movido en la última semana.</p>';
+    return (
+      '<p><b>' +
+      dvPl(L.length, 'gestoría lleva', 'gestorías llevan') +
+      '</b> una semana o más sin ningún movimiento:</p>' +
+      L.slice(0, 4)
+        .map((x) => dvPetRow(x[0], D, dvPl(x[1], 'día', 'días') + ' sin moverse'))
+        .join('')
+    );
+  },
+  gtop(E, D) {
+    if (!D.gv) return dvNo();
+    const porZona = /\bzona\b/.test(E.t),
+      porCol = /\bcolonia\b/.test(E.t),
+      by = {};
+    D.P.forEach((c) => {
+      if (!c.sec) return;
+      const k = porZona ? (zoneOf(c.sec) ? 'Zona ' + (zoneOf(c.sec).i + 1) : '—') : porCol ? gCol(c) || '—' : 'Sección ' + pad(c.sec);
+      by[k] = (by[k] || 0) + 1;
+    });
+    const top = Object.entries(by)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+    if (!top.length) return '<p>Todavía no hay gestorías abiertas con sección.</p>';
+    return (
+      '<p>Donde hay más gestorías abiertas:</p><ol class="dvol">' +
+      top.map((x) => '<li><b>' + esc(x[0]) + '</b> · ' + dvPl(x[1], 'gestoría', 'gestorías') + '</li>').join('') +
+      '</ol>' +
+      (!porZona && !porCol ? dvSecRow(+top[0][0].replace(/\D/g, ''), 'Ver la primera en el mapa') : '')
+    );
+  },
+  gnuevas(E, D) {
+    if (!D.gv) return dvNo();
+    const t0 = new Date(D.t + 'T00:00:00').getTime(),
+      d = 864e5,
+      [a, b, lbl] = E.per === 'hoy' ? [t0, t0 + d, 'hoy'] : E.per === 'ayer' ? [t0 - d, t0, 'ayer'] : E.per === 'sem' ? [t0 - 6 * d, t0 + d, 'en los últimos 7 días'] : [t0 - 29 * d, t0 + d, 'en los últimos 30 días'];
+    let L = dvPets().filter((c) => c.ts >= a && c.ts < b);
+    if (E.cat) L = L.filter((c) => c.cat === E.cat);
+    const resN = dvPets().filter((c) => et3(c) === 'res' && dvLast(c) >= a && dvLast(c) < b).length;
+    return (
+      '<p>Se ' +
+      (L.length === 1 ? 'capturó <b>1 gestoría' : 'capturaron <b>' + L.length + ' gestorías') +
+      (E.cat ? ' de ' + E.cat.toLowerCase() : '') +
+      '</b> ' +
+      lbl +
+      ', y se ' +
+      (resN === 1 ? 'resolvió 1' : 'resolvieron ' + resN) +
+      '.</p>' +
+      L.slice(-3)
+        .reverse()
+        .map((c) => dvPetRow(c, D))
+        .join('')
+    );
+  },
+  cas(E, D) {
+    if (!E.secs.length) {
+      const by = ZN.map((z) => CASL.filter((c) => c.z === z.i).length);
+      return (
+        '<p>En el distrito hay <b>' +
+        fmt(CASL.length) +
+        ' casillas</b> en ' +
+        Object.keys(SB).length +
+        ' secciones' +
+        (E.z != null ? '; en la ' + zLbl(E.z) + ' son <b>' + by[E.z] + '</b>' : ': ' + by.map((n, i) => n + ' en la zona ' + (i + 1)).join(', ')) +
+        '.</p><p class="mut">Pregúntame por una sección para ver dónde se instalan, por ejemplo "¿dónde se vota en la ' +
+        pad(CASL[0].s) +
+        '?"</p>'
+      );
+    }
+    return E.secs
+      .slice(0, 3)
+      .map((s) => {
+        const L = CASL.filter((c) => c.s === s),
+          lug = [...new Set(L.map((c) => dvLug(c.g)).filter(Boolean))];
+        return (
+          '<p>La sección <b>' +
+          pad(s) +
+          '</b> tiene <b>' +
+          dvPl(L.length, 'casilla', 'casillas') +
+          '</b>' +
+          (lug.length ? ' en ' + dvPl(lug.length, 'lugar', 'lugares') + ': ' + esc(lug.join('; ')) : '') +
+          '.</p>' +
+          L.map(dvCasRow).join('')
+        );
+      })
+      .join('');
+  },
+  casrep(E, D) {
+    if (!dvCasOk()) return dvNo();
+    let L = CASL;
+    if (E.secs.length) L = L.filter((c) => E.secs.indexOf(c.s) >= 0);
+    else if (E.z != null) L = L.filter((c) => c.z === E.z);
+    const sin = L.filter((c) => {
+        const x = cg(c.id);
+        return !x.rp && !x.rs;
+      }),
+      solo = L.filter((c) => {
+        const x = cg(c.id);
+        return (!!x.rp) !== (!!x.rs);
+      }).length,
+      donde = E.secs.length ? ' de la ' + E.secs.map(pad).join(', ') : E.z != null ? ' de la ' + zLbl(E.z) : '';
+    let h =
+      '<p>De ' +
+      dvPl(L.length, 'casilla', 'casillas') +
+      donde +
+      ', <b>' +
+      (L.length - sin.length) +
+      ' tienen representante</b>' +
+      (solo ? ' (' + solo + ' solo con propietario o solo suplente)' : '') +
+      ' y <b>' +
+      sin.length +
+      ' no tienen ninguno</b>.</p>';
+    if (sin.length && !E.secs.length) {
+      const by = {};
+      sin.forEach((c) => (by[c.s] = (by[c.s] || 0) + 1));
+      const top = Object.entries(by)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+      h += '<p>Las secciones con más casillas sin cubrir:</p>' + top.map((x) => dvSecRow(+x[0], dvPl(x[1], 'casilla', 'casillas') + ' sin representante')).join('');
+    }
+    return h + dvRow('data-go="dd"', 'ballot', 'Abrir Día D', '');
+  },
+  casdd(E, D) {
+    if (!dvCasOk()) return dvNo();
+    let L = CASL;
+    if (E.secs.length) L = L.filter((c) => E.secs.indexOf(c.s) >= 0);
+    else if (E.z != null) L = L.filter((c) => c.z === E.z);
+    const r = ddTot(L),
+      donde = E.secs.length ? ' en la ' + E.secs.map(pad).join(', ') : E.z != null ? ' en la ' + zLbl(E.z) : '';
+    let h =
+      '<p>' +
+      (donde ? 'Casillas' + donde + ': ' : '') +
+      '<b>' +
+      r.inst +
+      ' de ' +
+      r.cas +
+      '</b> instaladas, ' +
+      r.rep +
+      ' con representante y <b>' +
+      r.act +
+      ' actas</b> capturadas' +
+      (r.err ? ' (' + r.err + ' con errores de suma)' : '') +
+      '.</p>';
+    if (r.inc) h += '<p>Incidencias abiertas: <b>' + r.inc + '</b>' + (r.incG ? ', ' + r.incG + ' graves' : '') + '.</p>';
+    if (r.act) {
+      const tot = Object.values(r.b).reduce((a, b) => a + b, 0) || 1,
+        B = Object.entries(r.b)
+          .filter((x) => BLOC[x[0]])
+          .sort((a, b) => b[1] - a[1]);
+      h +=
+        '<p>Con ' +
+        Math.round((100 * r.act) / r.cas) +
+        '% de actas: ' +
+        B.map((x) => (x[0] === 'd' ? '<b>' : '') + BLOC[x[0]][0] + ' ' + fmt(x[1]) + ' (' + Math.round((100 * x[1]) / tot) + '%)' + (x[0] === 'd' ? '</b>' : '')).join(', ') +
+        '.</p>';
+    } else if (D.nD > 0) h += '<p class="mut">Todavía no es el Día D: faltan ' + dvPl(D.nD, 'día', 'días') + '. Aquí verás el conteo cuando lleguen las actas.</p>';
+    return h + dvRow('data-go="dd"', 'ballot', 'Abrir Día D', '');
+  },
+});
+
 const DVEJ = [
   '¿Qué hago hoy?',
   '¿Qué toca mañana?',
@@ -433,6 +713,16 @@ const DVEJ = [
   'Gestorías de agua en la zona 2',
   'Estructura de la 976',
   '¿Cómo está la sección 1608?',
+  '¿Cuántas gestorías llevamos?',
+  '¿Cuál es la gestoría más vieja?',
+  '¿Qué gestorías me tocan?',
+  'Gestorías sin movimiento',
+  '¿Qué sección pide más?',
+  '¿Cuántas gestorías hubo esta semana?',
+  'Gestorías en proceso',
+  '¿Dónde se vota en la 1595?',
+  '¿Qué casillas no tienen representante?',
+  '¿Cuántas casillas están instaladas?',
 ];
 
 function dvAnswer(q) {
