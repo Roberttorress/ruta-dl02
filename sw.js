@@ -1,4 +1,4 @@
-const V='dl02-55f2964f',CORE=['./','./app.css?v=55f2964f','./data.js?v=55f2964f','./app.js?v=55f2964f'];
+const V='dl02-65633a3e',CORE=['./','./app.css?v=65633a3e','./data.js?v=65633a3e','./app.js?v=65633a3e'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='dl02-tiles').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function race(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('t')),ms);p.then(r=>{clearTimeout(t);res(r)},e=>{clearTimeout(t);rej(e)})})}
@@ -9,5 +9,5 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
  if(r.mode==='navigate'&&(u.pathname===scope||u.pathname===scope+'index.html')){
   const net=fetch(r).then(n=>{if(n.ok&&!n.redirected){const cp=n.clone();caches.open(V).then(c=>c.put('./',cp))}return n});
   e.respondWith(caches.match('./').then(h=>h?race(net,3000).catch(()=>h):net).catch(()=>fetch(r)));return}
- if(u.search.indexOf('v=55f2964f')>=0){e.respondWith(caches.match(r).then(h=>h||fetch(r)).catch(()=>fetch(r)))}
+ if(u.search.indexOf('v=65633a3e')>=0){e.respondWith(caches.match(r).then(h=>h||fetch(r)).catch(()=>fetch(r)))}
 });
