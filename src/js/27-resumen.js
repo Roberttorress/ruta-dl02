@@ -106,7 +106,10 @@ function isoAdd(f, n) {
 
 /* ---------- dibujo ---------- */
 function resPaginas(D) {
-  const ROJO = '#c8102e',
+  const css = (v, d) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d,
+    MARCA = css('--b', '#c8102e'),
+    BANDA = MARCA.toLowerCase() === '#c8102e' ? ['#1a9d2b', '#e9e9e9', '#c8102e'] : [MARCA, '#e9e9e9', '#1c86d9'],
+    ROJO = '#c8102e',
     VERDE = '#1a9d2b',
     TX = '#1d1f23',
     MU = '#6b7079',
@@ -123,12 +126,10 @@ function resPaginas(D) {
     c = cv.getContext('2d');
     c.fillStyle = '#fff';
     c.fillRect(0, 0, RES_W, RES_H);
-    c.fillStyle = VERDE;
-    c.fillRect(0, 0, RES_W / 3, 12);
-    c.fillStyle = '#e9e9e9';
-    c.fillRect(RES_W / 3, 0, RES_W / 3, 12);
-    c.fillStyle = ROJO;
-    c.fillRect((2 * RES_W) / 3, 0, RES_W / 3, 12);
+    BANDA.forEach((col, i) => {
+      c.fillStyle = col;
+      c.fillRect((i * RES_W) / 3, 0, RES_W / 3, 12);
+    });
     pages.push(cv);
     y = 90;
     pie();
@@ -244,8 +245,8 @@ function resPaginas(D) {
     font(28, 700);
     const t = nD ? 'Faltan ' + nD + ' días para el Día D' : 'Hoy es el Día D',
       w = c.measureText(t).width + 48;
-    caja(RES_W - M - w, y - 14, w, 60, '#fdecee');
-    txt(t, RES_W - M - 24, y + 26, 28, 700, ROJO, 'right');
+    caja(RES_W - M - w, y - 14, w, 60, MARCA + '18');
+    txt(t, RES_W - M - 24, y + 26, 28, 700, MARCA, 'right');
   }
   y += 60;
   sep();
