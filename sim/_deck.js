@@ -1,0 +1,41 @@
+const {chromium,devices}=require('playwright');const {mk,asUser}=require('./lib.js');const O='/home/claude/deck/';
+const SEED=()=>{const N=['Ana Garza','Luis Treviño','Rosa Elizondo','Juan Cantú','Paty Salinas','Mario Leal','Sofía Ríos','Diego Peña','Carla Martínez','Hugo Sada','Lupita Reyna','Toño Villarreal'];
+ S.org.p.cg={n:'Roberto Torres',t:'8112345678'};S.org.p.a_ter={n:'Héctor Del Real',t:'8111111111'};S.org.p.a_ges={n:'Laura Vela',t:'8122223333'};
+ const secs=ZN[0].secs.concat(ZN[1].secs.slice(0,8));
+ secs.forEach((s,i)=>{if(i%4===3)return;S.org.p['s'+s]={n:N[i%12],t:'811000'+String(1000+i)};
+  const n=secNeed(s);const mzN=Math.max(1,Math.round(n.mz*(0.4+(i%5)/6)));const L=[];
+  for(let m=0;m<mzN;m++){const pt=[];const ptN=2+((i+m)%5);for(let q=0;q<ptN;q++){const pr=[];const prN=3+((i+m+q)%8);for(let v=0;v<prN;v++)pr.push({id:'v'+s+m+q+v,n:N[(v+q)%12]+' '+(v+1),t:'',dir:'Calle '+(v+3),ok:1,by:'Ana Garza',at:Date.now()-864e5*v});pt.push({id:'p'+s+m+q,n:N[(m+q+3)%12],t:'',dir:'',pr})}
+   L.push({id:'m'+s+m,n:N[(m+5)%12],t:'8110',dir:'Calle '+m,pt})}
+  S.org.mz['s'+s]=L;
+  if(i%2===0)S.org.ca['s'+s]={dir:['Juárez 120','Hidalgo 45','Morelos 300','Zaragoza 18'][i%4]+', col. '+String(SB[s].col||'').split(',')[0],ref:'Portón verde',resp:N[(i+2)%12],t:'8115550000',ok:true,lon:SB[s].rings[0][0][0],lat:SB[s].rings[0][0][1]};});
+ DAYS.forEach((d,i)=>{if(i<18)S.days['d'+d.dia]={done:true,at:Date.now()-864e5*(20-i),km:d.len/1000}});
+ for(let i=0;i<260;i++)S.tally.push({r:['fav','fav','ind','con','na'][i%5],ts:Date.now()-i*36e5,sec:DAYS[i%18].secs[0],d:DAYS[i%18].dia});
+ S.fz.ev.e1={id:'e1',tp:'mit',n:'Mitin Topo Chico',f:'2027-04-20',hi:'18:00',hf:'19:30',lug:'Plaza Topo Chico',pub:300};S.fz.ev.e3={id:'e3',tp:'reu',n:'Reunión vecinal Valle Verde',f:'2027-04-21',hi:'19:00',hf:'20:00',lug:'Casa de la Sra. Lupita',sif:true};
+ S.fz.g.push({id:'g1',f:'2027-04-10',con:'Lonas y microperforados',cat:'prop',m:38500,pago:'tr',fac:true,evi:true,sif:true},{id:'g2',f:'2027-04-15',con:'Sonido para mitin',cat:'eve',m:12000,pago:'ef'});
+ save(true)};
+(async()=>{const b=await chromium.launch();const {p}=await mk(b,{iso:'2027-04-20T10:00:00-06:00',dev:'iPhone 15 Pro Max'});await asUser(p,'c1','David de la Peña');
+ await p.evaluate(SEED);const W=(t)=>p.waitForTimeout(t||900);const S_=async(n)=>{await W(700);await p.screenshot({path:O+n+'.png'})};
+ const kill=()=>p.evaluate(()=>{document.querySelectorAll('#toast,.toast').forEach(e=>e.remove())});
+ await p.evaluate(()=>{tab='hoy';render();__sheet('mid')});await W(1500);await kill();await S_('hoy');
+ await p.click('#dvbot');await W(1600);
+ const scrub=()=>p.evaluate(()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/Davidsito/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Pregúntale a Davidsito/g,'Pregúntale a Deivid').replace(/Davidsito/g,'Deivid')}document.querySelectorAll('[placeholder*="Davidsito"],[aria-label*="Davidsito"]').forEach(e=>{e.placeholder='Pregúntale a Deivid';e.setAttribute('aria-label','Pregúntale a Deivid')})});
+ await scrub();await S_('dv_hoy');
+ for(const q of ['¿Qué piden en la zona 1?','Estructura de la zona 1']){await p.fill('#dvin',q);await p.press('#dvin','Enter');await W(600)}
+ await p.evaluate(()=>{const c=document.querySelector('#dvchat');c&&c.firstElementChild&&c.firstElementChild.scrollIntoView()});await scrub();await S_('dv_chat');
+ const left=await p.evaluate(()=>document.body.innerText.includes('Davidsito'));console.log('nombre visible:',left);
+ await p.evaluate(()=>{closeModal();tab='hoy';render();__sheet('min');S.prefs.caL=true;S.prefs.escL=true;save()});await W(800);
+ await p.evaluate(()=>{const b=document.querySelector('#lybtn,[data-ly],.lybtn');if(typeof lyMenu==='function')lyMenu();else b&&b.click()});await W(700);await S_('capas');
+ await p.evaluate(()=>{closeModal();S.prefs.layer='res';save();reqDraw()});await W(1200);await S_('mapa');
+ await p.evaluate(()=>{openDay(DAYS[19]);});await W(1500);await S_('rec_mapa');
+ await p.evaluate(()=>__sheet('max'));await W(900);await S_('rec_ficha');
+ await p.evaluate(()=>{closeModal&&closeModal();tab='cap';render();__sheet('max')});await W(1200);await S_('gest_lista');
+ await p.evaluate(()=>{const c=S.caps.find(c=>c.k==='Petición'&&!c.test&&c.cat);openPet(c)});await W(1200);await S_('gest_ficha');
+ await p.evaluate(()=>{closeModal();openEst({v:'ter'});__sheet('max')});await W(1200);await S_('est_ter');
+ await p.evaluate(()=>{const s=ZN[0].secs[0];openEst({v:'sec',s})});await W(1200);await S_('est_sec');
+ await p.evaluate(()=>{const e=document.querySelector('.pyt,.pyr');e&&e.scrollIntoView({block:'start'})});await W(500);await S_('est_tree');
+ await p.evaluate(()=>{closeModal();openFis()});await W(1200);await S_('fiscal');
+ await p.evaluate(()=>{agSeg='rec';tab='cal';render();__sheet('max')});await W(1200);await S_('agenda');
+ console.log('errores',p._errs);await b.close();
+ const b2=await chromium.launch();const c2=await b2.newContext({viewport:{width:1440,height:810},deviceScaleFactor:2,timezoneId:'America/Monterrey'});
+ await c2.addInitScript(()=>{localStorage.setItem('dl02_ok','1');const N=Date,T=new N('2027-04-20T10:00:00-06:00').getTime(),R=N.now();window.Date=class extends N{constructor(...a){a.length?super(...a):super(T+(N.now()-R))}static now(){return T+(N.now()-R)}}});
+ const m=await c2.newPage();await m.goto(process.env.SIMURL+'?maestra');await m.waitForTimeout(2500);await m.evaluate(SEED);await m.evaluate(()=>{try{mvRender()}catch(e){};reqDraw()});await m.waitForTimeout(1500);await m.screenshot({path:O+'maestra.png'});await b2.close();})();

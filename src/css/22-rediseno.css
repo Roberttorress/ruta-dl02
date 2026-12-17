@@ -2514,3 +2514,51 @@ a.dvr, a.dvr * {
   color: var(--mut);
   font-size: 11.5px;
 }
+
+/* ================= Panel lateral que se barre (iPad) ================= */
+#sidegrab {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 6;
+  width: 22px;
+  height: 84px;
+  margin-top: -42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  box-shadow: 1px 0 6px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+#sidegrab i {
+  display: block;
+  width: 5px;
+  height: 40px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fg) 30%, transparent);
+}
+body.sidehid #sidegrab {
+  width: 28px;
+  background: var(--b);
+}
+body.sidehid #sidegrab i {
+  background: #fff;
+}
+body.sidehid #side {
+  display: none;
+}
+#side {
+  will-change: transform;
+  position: relative;
+  z-index: 5;
+}
+@media (max-width: 999px) and (min-height: 501px) {
+  #sidegrab {
+    display: none;
+  }
+}
