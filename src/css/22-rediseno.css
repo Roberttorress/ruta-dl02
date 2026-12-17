@@ -2589,3 +2589,55 @@ body.sidehid #side {
   flex: 1;
   margin: 0;
 }
+
+/* ================= Encuestas propias ================= */
+.encpcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.encpcard > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.encpit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.encpit > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.encpit em {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--mut, #6b7079);
+}
+.encpit .btn {
+  margin: 0;
+}
+.encpbox select {
+  width: 100%;
+  margin-top: 4px;
+}
+.encpl {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.encpp {
+  margin: 10px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.encpq {
+  font-weight: 600;
+  margin: 2px 0 6px;
+}
