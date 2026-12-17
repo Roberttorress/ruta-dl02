@@ -2562,3 +2562,30 @@ body.sidehid #side {
     display: none;
   }
 }
+
+/* ================= Vistas por nivel ================= */
+#tabs button.vistahide {
+  display: none !important;
+}
+.vhero.vh-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ================= Resúmenes en PDF ================= */
+.rescard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rescard b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rescard .row {
+  margin-top: 4px;
+}
+.rescard .row .btn {
+  flex: 1;
+  margin: 0;
+}
