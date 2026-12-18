@@ -219,3 +219,30 @@
 {"scn":"Encuestas propias","name":"Rechaza archivos de otra campaña","ok":true,"info":""}
 {"scn":"Encuestas propias","name":"Gestoría no ve las encuestas propias","ok":true,"info":""}
 {"scn":"Encuestas propias","name":"sin errores","ok":true,"info":""}
+{"scn":"D recorrido","name":"Hoy muestra el recorrido de la mañana","ok":true,"info":""}
+{"scn":"D recorrido","name":"ficha del recorrido abre","ok":true,"info":""}
+{"scn":"D recorrido","name":"link de Maps va al inicio (sin paradas)","ok":true,"info":""}
+{"scn":"D recorrido","name":"entra a modo calle","ok":true,"info":""}
+{"scn":"D recorrido","name":"avanza conforme camina (175/180 pts, 3501.00 km)","ok":true,"info":"{\"i\":175,\"n\":180,\"km\":3501.0020620380556,\"tal\":{\"fav\":4,\"ind\":0,\"con\":4,\"na\":0},\"prog\":175}"}
+{"scn":"D recorrido","name":"conteo de puertas registra","ok":true,"info":"{\"fav\":4,\"ind\":0,\"con\":4,\"na\":0}"}
+{"scn":"D recorrido","name":"gestoría desde modo calle abre captura","ok":true,"info":""}
+{"scn":"D recorrido","name":"captura toma la ubicación actual","ok":true,"info":"Secc. 1559±7 mCambiarUNIDAD MODELOOtra colonia…"}
+{"scn":"D recorrido","name":"gestoría guardada ligada al recorrido","ok":true,"info":""}
+{"scn":"D recorrido","name":"sigue en modo calle tras guardar","ok":true,"info":""}
+{"scn":"D recorrido","name":"al terminar muestra resumen/reporte","ok":true,"info":"Fin del recorrido8puertas4a favor98%rutaRecorrido lun 12 de abr · Mañana\nSecciones: 1559, 1558\n0 min · 6.4 km (98% de la ruta)\nPuertas: 8 · 4 · 0 · 4 · 0\nGestorías: 1 (Alumbrado 1)\nContactos: 0Enviar reporte por WhatsApp Marcar recorrido como hechoSeguir caminandoTerminar"}
+{"scn":"D recorrido","name":"botones del cierre: Enviar reporte por WhatsApp | Seguir caminando | Terminar","ok":true,"info":""}
+{"scn":"D recorrido","name":"secciones del recorrido en gris (fuerte 0, claro 2 de 2)","ok":true,"info":""}
+{"scn":"D recorrido","name":"Avance refleja recorrido y puertas","ok":true,"info":"Avance Resúmenes en PDFRecorridos, puertas, gestorías, estructura, agenda y gastos. Para mandar por WhatsApp. Del día De la semanaVamos atrasados 11 recorridos1"}
+{"scn":"D recorrido","name":"Agenda marca el recorrido como hecho","ok":true,"info":""}
+{"scn":"D recorrido","name":"sin desbordes","ok":true,"info":""}
+{"scn":"D recorrido","name":"sin errores","ok":true,"info":""}
+{"scn":"E mercadito","name":"Hoy muestra domingo de mercadito","ok":true,"info":""}
+{"scn":"E mercadito","name":"Hoy muestra el siguiente recorrido","ok":true,"info":""}
+{"scn":"E mercadito","name":"sin errores","ok":true,"info":""}
+{"scn":"D práctica","name":"la práctica no cuenta en Avance","ok":true,"info":""}
+{"scn":"D práctica","name":"sin errores","ok":true,"info":""}
+{"scn":"Correcciones","name":"Hoy muestra la agenda del día","ok":true,"info":""}
+{"scn":"Correcciones","name":"chofer también la ve","ok":true,"info":""}
+{"scn":"Correcciones","name":"gestoría no ve la agenda","ok":true,"info":""}
+{"scn":"Correcciones","name":"sin errores","ok":true,"info":""}
+{"scn":"Correcciones","name":"después de la campaña no muestra atrasados","ok":true,"info":""}
